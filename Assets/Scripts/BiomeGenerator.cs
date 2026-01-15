@@ -1,0 +1,99 @@
+
+using System.Collections;
+using System.Collections.Generic;
+using Unity.VisualScripting;
+using UnityEngine;
+
+public class BiomeGenerator : MonoBehaviour
+{
+    [SerializeField][Tooltip("Item Prefab included with tool")] GameObject itemObject;
+    [SerializeField] Biome biome;
+    
+
+    List<Vector2> points;
+
+    public Color GetBiomeColor()
+    {
+        return biome.backgroundColor;
+    }
+
+    public float GetBiomeHeight()
+    {
+        return biome.height;
+    }
+
+    public void SetBiome(Biome selectedBiome)
+    {
+        biome = selectedBiome;
+        points = new();
+    }
+
+    public void AddPoint(Vector2 point)
+    {
+        points.Add(point);
+    }
+
+    public void GenerateAllItems(System.Random prng)
+    {
+        for (int i = 0; i < biome.items.Length; i++)
+        {
+            StartCoroutine(GenerateItem(i, prng));
+        }
+    }
+
+    IEnumerator GenerateItem(int index, System.Random prng)
+    {
+        ItemWithDensity selectedItem = biome.items[index];
+        int itemsToAdd = (int)(points.Count / 100f * selectedItem.density);  // 
+        for (int i = 0; i < itemsToAdd; i++)
+        {
+            StartCoroutine(PlaceItem(selectedItem, prng));
+        }
+        yield return null;
+    }
+
+    // https://www.youtube.com/watch?v=XpG3YqUkCTY
+    // https://stackoverflow.com/questions/1064901/random-number-between-2-double-numbers
+    // https://discussions.unity.com/t/solved-strange-behavior-with-overlapbox/777728/7
+
+    IEnumerator PlaceItem(ItemWithDensity selectedItem, System.Random prng)
+    {
+        Vector2 decidedPoint = Vector2.Lerp(points[prng.Next(0, points.Count - 1)], points[prng.Next(0, points.Count - 1)], (float)prng.NextDouble());
+        Vector3 rayStart = new Vector3(decidedPoint.x, selectedItem.item.maxHeight, decidedPoint.y);
+        //Debug.Log(rayStart);
+        if (!Physics.Raycast(rayStart, Vector3.down, out RaycastHit hit, Mathf.Infinity)) yield break;
+        if (hit.transform.CompareTag("Item")) yield break;
+
+     
+        GameObject newItemObject = Instantiate(itemObject, transform);
+        GameObject newItem = Instantiate(selectedItem.item.item, newItemObject.transform);
+        newItemObject.transform.position = hit.point;
+        newItemObject.transform.rotation = Quaternion.Lerp(transform.rotation, transform.rotation * Quaternion.FromToRotation(newItem.transform.up, hit.normal), selectedItem.item.rotateTowardsNormal);
+        newItemObject.transform.Rotate(Vector3.up, prng.Next(selectedItem.item.rotationRange.x, selectedItem.item.rotationRange.y), Space.Self);
+        newItemObject.transform.localScale = new Vector3(
+            (float)prng.NextDouble() * (selectedItem.item.maxScale.x - selectedItem.item.minScale.x) + selectedItem.item.minScale.x,
+            (float)prng.NextDouble() * (selectedItem.item.maxScale.y - selectedItem.item.minScale.y) + selectedItem.item.minScale.y,
+            (float)prng.NextDouble() * (selectedItem.item.maxScale.z - selectedItem.item.minScale.z) + selectedItem.item.minScale.z);
+        if (selectedItem.item.needsCollision)
+        {
+            if (newItem.GetComponent<Rigidbody>() == null) newItem.AddComponent<Rigidbody>();
+            newItem.GetComponent<Rigidbody>().isKinematic = true;
+            newItem.GetComponent<Rigidbody>().useGravity = false;
+            if (newItem.GetComponent<MeshCollider>() == null) newItem.AddComponent<MeshCollider>();
+        }
+        newItem.transform.tag = "Item";
+
+        if (newItem.GetComponent<Renderer>())
+        {
+            Bounds itemBounds = newItem.GetComponent<Renderer>().bounds;
+            Physics.SyncTransforms();
+            if (Physics.OverlapBox(itemBounds.center, itemBounds.extents / 2f, newItem.transform.rotation).Length > 1)
+            {
+                DestroyImmediate(newItemObject);
+            }
+        }
+        yield return null;
+    }
+    
+
+}
