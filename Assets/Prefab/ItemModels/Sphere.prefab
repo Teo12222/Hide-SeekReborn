@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 2195294851506051665}
   - component: {fileID: 4152856828144203861}
   - component: {fileID: 7551489596174649629}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Sphere
   m_TagString: Untagged
   m_Icon: {fileID: 0}

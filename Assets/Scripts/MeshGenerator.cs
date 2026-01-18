@@ -1,6 +1,8 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.VFX;
 
 
 
@@ -8,6 +10,9 @@ public class MeshGenerator : MonoBehaviour
 {
     Mesh mesh;
     Vector3[] vertices;
+    Vector3[] verticesForScanning;
+    Color[] colors;
+    Color[] colorsForScanning;
     Vector2[] uvs;
     int[] triangles;
     System.Random prng;
@@ -17,7 +22,19 @@ public class MeshGenerator : MonoBehaviour
     int zGridSize;
     GameObject[,] allPoints;
 
+
+    private const string TEXTURE_NAME = "PositionTexture";
+    private const string TEXTURE_COLOR_NAME = "ColorTexture";
+    private const string TEXTURE_LINE_NAME = "PositionTextureLine";
+    private const string TEXTURE_COLOR_LINE_NAME = "ColorTextureLine";
+    private const string RESOLUTION_PARAMETER_NAME = "Resolution";
+    private const string LIDAR_SCANNER_POS = "LidarScannerPos";
+    private const string LIFETIME_NAME = "Lifetime?";
+
     //[SerializeField] Shader mainShader;
+    [SerializeField] Transform scanningPoint;
+    [SerializeField] VisualEffect vfxPrefab;
+    [SerializeField] int pointsPerVertex;
     [Space(10)]
     [Header("Required Objects")]
     [SerializeField][Tooltip("Mesh Filter of the mesh")] MeshFilter meshFilter;
@@ -51,7 +68,7 @@ public class MeshGenerator : MonoBehaviour
     [Header("Biome Settings")]
     [SerializeField][Tooltip("Determines the amount of biomes created in the mesh")] int biomeSize = 32;
     [SerializeField][Tooltip("Possible biomes that can be generated")] Biome[] biomes;
-
+  
 #if UNITY_EDITOR
     [CustomEditor(typeof(MeshGenerator))]
     public class MeshGeneratorEditor : Editor 
@@ -158,6 +175,7 @@ public class MeshGenerator : MonoBehaviour
         GenerateNoise();
         // Generate Vertices and UVs by using the noise height map
         vertices = new Vector3[xSize * zSize];
+        colors = new Color[xSize * zSize];
         uvs = new Vector2[xSize * zSize];
         for (int i = 0, z = 0; z < zSize; z++)
         {
@@ -291,11 +309,13 @@ public class MeshGenerator : MonoBehaviour
                     }
                 }
                 // Adds colours together
-                terrainTexture.SetPixel(x, z, allPoints[(int)nearestPoint.x, (int)nearestPoint.y].GetComponent<BiomeGenerator>().GetBiomeColor() * noiseTexture.GetPixel(x, z));
+                Color newColor = allPoints[(int)nearestPoint.x, (int)nearestPoint.y].GetComponent<BiomeGenerator>().GetBiomeColor() * noiseTexture.GetPixel(x, z);
+                terrainTexture.SetPixel(x, z, newColor);
                 // Adds current point to the list of points for the selected biome.
                 allPoints[(int)nearestPoint.x, (int)nearestPoint.y].GetComponent<BiomeGenerator>().AddPoint(new Vector2(transform.position.x + x * overallScale.x, transform.position.z + z * overallScale.z));
                 float y = allPoints[(int)nearestPoint.x, (int)nearestPoint.y].GetComponent<BiomeGenerator>().GetBiomeHeight() * multiplier;
                 vertices[i] = new Vector3(x, y, z);
+                colors[i] = newColor;
                 // uvs so the texture is correctly drawn on the mesh
                 uvs[i] = new Vector2(x / (float)xSize, z / (float)zSize);
                 i++;
@@ -334,6 +354,62 @@ public class MeshGenerator : MonoBehaviour
         meshFilter.sharedMesh = mesh;
         meshRenderer.transform.localScale = new Vector3(overallScale.x, overallScale.y, overallScale.z);
 
+
+        int newWidth = (xSize - 1) * pointsPerVertex + 1;
+        int newHeight = (zSize - 1) * pointsPerVertex + 1;
+
+        verticesForScanning = new Vector3[newWidth * newHeight];
+        colorsForScanning = new Color[newWidth * newHeight];
+
+        for (int z = 0; z < newHeight; z++)
+        {
+            float gz = z / (float)pointsPerVertex;
+            int z0 = Mathf.FloorToInt(gz);
+            int z1 = Mathf.Min(z0 + 1, zSize - 1);
+            float tz = gz - z0;
+
+            for (int x = 0; x < newWidth; x++)
+            {
+                float gx = x / (float)pointsPerVertex;
+                int x0 = Mathf.FloorToInt(gx);
+                int x1 = Mathf.Min(x0 + 1, xSize - 1);
+                float tx = gx - x0;
+
+                Vector3 v00 = vertices[z0 * xSize + x0];
+                Vector3 v10 = vertices[z0 * xSize + x1];
+                Vector3 v01 = vertices[z1 * xSize + x0];
+                Vector3 v11 = vertices[z1 * xSize + x1];
+
+                Color v00c = colors[z0 * xSize + x0];
+                Color v10c = colors[z0 * xSize + x1];
+                Color v01c = colors[z1 * xSize + x0];
+                Color v11c = colors[z1 * xSize + x1];
+
+                // Lerp X first
+                Vector3 a = Vector3.Lerp(v00, v10, tx);
+                Vector3 b = Vector3.Lerp(v01, v11, tx);
+
+                Color ac = Color.Lerp(v00c, v10c, tx);
+                Color bc = Color.Lerp(v01c, v11c, tx);
+
+                // Then lerp Z
+                Vector3 v = Vector3.Lerp(a, b, tz);
+                Color vc = Color.Lerp(ac, bc, tz);
+
+                verticesForScanning[z * newWidth + x] = v;
+                colorsForScanning[z * newWidth + x] = vc;
+            }
+        }
+
+
+        Color[] verticesCol = new Color[newWidth * newHeight];
+        for (int i = 0; i < verticesForScanning.Length; i++)
+        {
+        https://discussions.unity.com/t/solved-mesh-vertex-position-in-world-space/397868
+            Vector3 correctVert = transform.TransformPoint(verticesForScanning[i]);
+            verticesCol[i] = new Color(correctVert.x, correctVert.y, correctVert.z, 1);
+        }
+        GenerateVFX(ref verticesCol, ref colorsForScanning, newWidth);
         /*https://discussions.unity.com/t/how-to-save-a-material-at-run-time/477758/5
         var atlasMaterial = new Material(mainShader);
         atlasMaterial.mainTexture = terrainTexture;
@@ -354,6 +430,7 @@ public class MeshGenerator : MonoBehaviour
 
         Texture2D noiseTexture = GenerateNoiseTexture();
         meshRenderer.sharedMaterial.mainTexture = noiseTexture;
+
     }
 
     void Clear()
@@ -373,4 +450,57 @@ public class MeshGenerator : MonoBehaviour
         GenerateItems();
     }
 
+    void GenerateVFX(ref Color[] vertices, ref Color[] colors, int resolution)
+    {
+        // Spawn vfx
+        VisualEffect vfx = Instantiate(vfxPrefab, new Vector3(0, 0, 0), Quaternion.identity);
+        vfx.transform.parent = null;
+
+        vfx.SetUInt(RESOLUTION_PARAMETER_NAME, (uint)resolution);
+
+        // Create texture for position and color
+        Texture2D texture = new Texture2D(resolution, resolution, TextureFormat.RGBAFloat, false); ;
+        Texture2D textureColor = new Texture2D(resolution, resolution, TextureFormat.RGBAFloat, false);
+        texture.SetPixels(vertices);
+        texture.Apply();
+        textureColor.SetPixels(colors);
+        textureColor.Apply();
+        // Send lidar scanner position and arbitrary point that is selected in inspector
+        vfx.SetVector3(LIDAR_SCANNER_POS, scanningPoint.position);
+        // Set lifetime? to false
+        vfx.SetBool(LIFETIME_NAME, false);
+        // Send it to vfx
+        vfx.SetTexture(TEXTURE_NAME, texture);
+        vfx.SetTexture(TEXTURE_COLOR_NAME, textureColor);
+        vfx.SetTexture(TEXTURE_LINE_NAME, texture);
+        vfx.SetTexture(TEXTURE_COLOR_LINE_NAME, textureColor);
+        vfx.Reinit();
+    }
+
+    public void AddItemVertices(ref List<Vector3> vertices,ref List<Color> colors)
+    {
+        //if (setVerticesBiomes >= verticesBiomesAmount)
+        //{
+            int resolution = (int)Mathf.Sqrt(vertices.Count) + 1;
+            Color[] verticesArr = new Color[resolution*resolution];
+            for (int i = 0; i < resolution * resolution; i++)
+            {
+                Color data;
+                if (i < vertices.Count)
+                {
+                    data = new Color(vertices[i].x, vertices[i].y, vertices[i].z);
+
+                }
+                else
+                {
+                    data = new Color(0, 0, 0, 0);
+                    colors.Add(data);
+
+                }
+                verticesArr[i] = data;
+            }
+            Color[] colorsArr = colors.ToArray();
+            GenerateVFX(ref verticesArr, ref colorsArr, resolution);
+        //}
+    }
 }

@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b0f65fa2abbddad4381e07489b56a0f4, type: 3}
   m_Name: Biome1 1
   m_EditorClassIdentifier: 
-  backgroundColor: {r: 1, g: 1, b: 1, a: 0}
-  height: 5
+  backgroundColor: {r: 0.408805, g: 0, b: 0, a: 1}
+  height: 2
   items:
   - item: {fileID: 11400000, guid: b770768a84d97e14f9d06a507b4d543f, type: 2}
     density: 200

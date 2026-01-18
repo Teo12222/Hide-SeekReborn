@@ -1,4 +1,5 @@
 
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using Unity.VisualScripting;
@@ -8,9 +9,12 @@ public class BiomeGenerator : MonoBehaviour
 {
     [SerializeField][Tooltip("Item Prefab included with tool")] GameObject itemObject;
     [SerializeField] Biome biome;
-    
 
+    List<Vector3> biomeVertices;
+    List<Color> biomeColors;
     List<Vector2> points;
+    int amountOfItems;
+    int itemsPlaced;
 
     public Color GetBiomeColor()
     {
@@ -25,6 +29,8 @@ public class BiomeGenerator : MonoBehaviour
     public void SetBiome(Biome selectedBiome)
     {
         biome = selectedBiome;
+        biomeVertices = new();
+        biomeColors = new();
         points = new();
     }
 
@@ -35,6 +41,12 @@ public class BiomeGenerator : MonoBehaviour
 
     public void GenerateAllItems(System.Random prng)
     {
+        amountOfItems = 0;
+        itemsPlaced = 0;
+        for (int i = 0; i < biome.items.Length; i++)
+        {
+            amountOfItems += (int)(points.Count / 100f * biome.items[i].density);
+        }
         for (int i = 0; i < biome.items.Length; i++)
         {
             StartCoroutine(GenerateItem(i, prng));
@@ -58,12 +70,19 @@ public class BiomeGenerator : MonoBehaviour
 
     IEnumerator PlaceItem(ItemWithDensity selectedItem, System.Random prng)
     {
+        itemsPlaced++;
+
         Vector2 decidedPoint = Vector2.Lerp(points[prng.Next(0, points.Count - 1)], points[prng.Next(0, points.Count - 1)], (float)prng.NextDouble());
         Vector3 rayStart = new Vector3(decidedPoint.x, selectedItem.item.maxHeight, decidedPoint.y);
         //Debug.Log(rayStart);
-        if (!Physics.Raycast(rayStart, Vector3.down, out RaycastHit hit, Mathf.Infinity)) yield break;
-        if (hit.transform.CompareTag("Item")) yield break;
-
+        if (!Physics.Raycast(rayStart, Vector3.down, out RaycastHit hit, Mathf.Infinity) || hit.transform.CompareTag("Item"))
+        {
+            if (itemsPlaced >= amountOfItems)
+            {
+                GetComponentInParent<MeshGenerator>().AddItemVertices(ref biomeVertices, ref biomeColors);
+            }
+            yield break;
+        }
      
         GameObject newItemObject = Instantiate(itemObject, transform);
         GameObject newItem = Instantiate(selectedItem.item.item, newItemObject.transform);
@@ -91,6 +110,26 @@ public class BiomeGenerator : MonoBehaviour
             {
                 DestroyImmediate(newItemObject);
             }
+            else
+            {
+                Vector3[] verts = newItem.GetComponent<MeshFilter>().sharedMesh.vertices;
+                Vector2[] uvs = newItem.GetComponent<MeshFilter>().sharedMesh.uv;
+                Texture2D tex = newItem.GetComponent<Renderer>().sharedMaterial.mainTexture as Texture2D;
+                
+                //Debug.Log(verts.Length);
+                //Debug.Log(uvs.Length);
+                for (int i = 0; i < verts.Length; i++)
+                {
+                    biomeVertices.Add(newItem.transform.TransformPoint(verts[i]));
+                    biomeColors.Add(tex.GetPixelBilinear(uvs[i].x, uvs[i].y));  
+                }
+                
+            }
+
+        }
+        if (itemsPlaced >= amountOfItems)
+        {
+            GetComponentInParent<MeshGenerator>().AddItemVertices(ref biomeVertices, ref biomeColors);
         }
         yield return null;
     }

@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b0f65fa2abbddad4381e07489b56a0f4, type: 3}
   m_Name: Biome1
   m_EditorClassIdentifier: 
-  backgroundColor: {r: 0, g: 0, b: 0, a: 0}
+  backgroundColor: {r: 0.754717, g: 0.754717, b: 0.754717, a: 1}
   height: 0
   items:
   - item: {fileID: 11400000, guid: 1157b04ad3297ad4c9f87f37fe6c7587, type: 2}
