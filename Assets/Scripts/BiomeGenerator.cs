@@ -115,13 +115,15 @@ public class BiomeGenerator : MonoBehaviour
                 Vector3[] verts = newItem.GetComponent<MeshFilter>().sharedMesh.vertices;
                 Vector2[] uvs = newItem.GetComponent<MeshFilter>().sharedMesh.uv;
                 Texture2D tex = newItem.GetComponent<Renderer>().sharedMaterial.mainTexture as Texture2D;
-                
+
                 //Debug.Log(verts.Length);
                 //Debug.Log(uvs.Length);
-                for (int i = 0; i < verts.Length; i++)
+                int newVertLength = (int)(verts.Length * selectedItem.item.verticesTooKeep);
+                int timesAmount = verts.Length / newVertLength;
+                for (int i = 0; i < newVertLength; i++)
                 {
-                    biomeVertices.Add(newItem.transform.TransformPoint(verts[i]));
-                    biomeColors.Add(tex.GetPixelBilinear(uvs[i].x, uvs[i].y));  
+                    biomeVertices.Add(newItem.transform.TransformPoint(verts[i* timesAmount]));
+                    biomeColors.Add(tex.GetPixelBilinear(uvs[i* timesAmount].x, uvs[i* timesAmount].y));  
                 }
                 
             }

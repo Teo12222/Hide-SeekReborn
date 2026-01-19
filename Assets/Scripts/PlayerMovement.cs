@@ -22,6 +22,7 @@ public class PlayerMovement : MonoBehaviour
     private float xRotation;
     private Vector3 velocity;
     private bool isGrounded;
+    private Animator anim;
 
     private void Awake()
     {
@@ -41,6 +42,8 @@ public class PlayerMovement : MonoBehaviour
 
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
+
+        anim = GetComponent<Animator>();    
     }
 
     private void OnEnable() => inputs.Player.Enable();
@@ -75,11 +78,14 @@ public class PlayerMovement : MonoBehaviour
         Vector3 move = (transform.right * input.x + transform.forward * input.z);
         float speed = sprintHeld ? sprintSpeed : walkSpeed;
         controller.Move(move.normalized * speed * Time.deltaTime);
-
+        anim.SetFloat("speed", (move.normalized * speed).magnitude);
         if (jumpQueued && isGrounded)
         {
             velocity.y = Mathf.Sqrt(2f * jumpHeight * -gravity);
+            anim.SetBool("jump", true);
         }
+        else if (isGrounded)
+            anim.SetBool("jump", false);
         jumpQueued = false;
 
         velocity.y += gravity * Time.deltaTime;

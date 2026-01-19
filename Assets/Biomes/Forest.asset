@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b0f65fa2abbddad4381e07489b56a0f4, type: 3}
+  m_Name: Forest
+  m_EditorClassIdentifier: 
+  backgroundColor: {r: 0.37254903, g: 0.5372549, b: 0.3019608, a: 1}
+  height: 1
+  items:
+  - item: {fileID: 11400000, guid: 2199ace0263bde54e9414348d771db2d, type: 2}
+    density: 10
+  - item: {fileID: 11400000, guid: f7753b640cfa3394498fab20dcfea16a, type: 2}
+    density: 15
+  - item: {fileID: 11400000, guid: cb21c7575659a9a468131df42ddad294, type: 2}
+    density: 25
+  - item: {fileID: 11400000, guid: 85eafc884407253419fca349ece0b26f, type: 2}
+    density: 25
+  - item: {fileID: 11400000, guid: 7dc5040f7095c394588a726821590645, type: 2}
+    density: 25
+  - item: {fileID: 11400000, guid: c2e7370893575c44ba7a0a3354539f88, type: 2}
+    density: 25
+  - item: {fileID: 11400000, guid: 44e642d6f6177ae4ebfdcec9fb5ea72c, type: 2}
+    density: 20
+  - item: {fileID: 11400000, guid: 57280be6c2fe88848b26f66375641b85, type: 2}
+    density: 20
+  - item: {fileID: 11400000, guid: c6e447c4f02899546b490fd0c82dc6ee, type: 2}
+    density: 35

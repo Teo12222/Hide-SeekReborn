@@ -29,7 +29,7 @@ public class MeshGenerator : MonoBehaviour
     private const string TEXTURE_COLOR_LINE_NAME = "ColorTextureLine";
     private const string RESOLUTION_PARAMETER_NAME = "Resolution";
     private const string LIDAR_SCANNER_POS = "LidarScannerPos";
-    private const string LIFETIME_NAME = "Lifetime?";
+    private const string LIFETIME_NAME = "LifetimeTime";
 
     //[SerializeField] Shader mainShader;
     [SerializeField] Transform scanningPoint;
@@ -405,7 +405,7 @@ public class MeshGenerator : MonoBehaviour
         Color[] verticesCol = new Color[newWidth * newHeight];
         for (int i = 0; i < verticesForScanning.Length; i++)
         {
-        https://discussions.unity.com/t/solved-mesh-vertex-position-in-world-space/397868
+        //https://discussions.unity.com/t/solved-mesh-vertex-position-in-world-space/397868
             Vector3 correctVert = transform.TransformPoint(verticesForScanning[i]);
             verticesCol[i] = new Color(correctVert.x, correctVert.y, correctVert.z, 1);
         }
@@ -467,8 +467,7 @@ public class MeshGenerator : MonoBehaviour
         textureColor.Apply();
         // Send lidar scanner position and arbitrary point that is selected in inspector
         vfx.SetVector3(LIDAR_SCANNER_POS, scanningPoint.position);
-        // Set lifetime? to false
-        vfx.SetBool(LIFETIME_NAME, false);
+        vfx.SetFloat(LIFETIME_NAME, -1f);
         // Send it to vfx
         vfx.SetTexture(TEXTURE_NAME, texture);
         vfx.SetTexture(TEXTURE_COLOR_NAME, textureColor);

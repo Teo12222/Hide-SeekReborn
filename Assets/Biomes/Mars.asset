@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b0f65fa2abbddad4381e07489b56a0f4, type: 3}
+  m_Name: Mars
+  m_EditorClassIdentifier: 
+  backgroundColor: {r: 0.6117647, g: 0.36862746, b: 0.22352943, a: 1}
+  height: 5
+  items:
+  - item: {fileID: 11400000, guid: 443ed61e78d2eb040a12a75fa3b2ad5a, type: 2}
+    density: 500
+  - item: {fileID: 11400000, guid: b46652c0b18529b47923e9759d04a7b7, type: 2}
+    density: 500
+  - item: {fileID: 11400000, guid: cd9364183341fa34596dac4006e17b8e, type: 2}
+    density: 30
+  - item: {fileID: 11400000, guid: 2a17b22fa3571214ea31563885043568, type: 2}
+    density: 30
+  - item: {fileID: 11400000, guid: 01a61bd3452d4b04a834d583c831cc30, type: 2}
+    density: 25
+  - item: {fileID: 11400000, guid: 51d52f178ff03524db554ce228a7e062, type: 2}
+    density: 25
+  - item: {fileID: 11400000, guid: ec1dec4846f972343835e096d9b5d6d8, type: 2}
+    density: 35
+  - item: {fileID: 11400000, guid: e8cf502830bff4e4ea5e4c8b9ba1857a, type: 2}
+    density: 15
+  - item: {fileID: 11400000, guid: ee77945c4748a0a42af1de99deab00cf, type: 2}
+    density: 45
+  - item: {fileID: 11400000, guid: 022be10f38617864faeda6e8cf9e5ae4, type: 2}
+    density: 40
+  - item: {fileID: 11400000, guid: 8d650a97d878b9641b502cf2677f296e, type: 2}
+    density: 40
+  - item: {fileID: 11400000, guid: 3aa6576afcb11314591d9afd2a64e0cd, type: 2}
+    density: 20
+  - item: {fileID: 11400000, guid: 57280be6c2fe88848b26f66375641b85, type: 2}
+    density: 30
+  - item: {fileID: 11400000, guid: 44e642d6f6177ae4ebfdcec9fb5ea72c, type: 2}
+    density: 30

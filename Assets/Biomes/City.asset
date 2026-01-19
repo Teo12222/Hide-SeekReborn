@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b0f65fa2abbddad4381e07489b56a0f4, type: 3}
+  m_Name: City
+  m_EditorClassIdentifier: 
+  backgroundColor: {r: 0.9213836, g: 0.9606918, b: 1, a: 1}
+  height: 3
+  items:
+  - item: {fileID: 11400000, guid: 27fe5d8c2e4e0444c9fc39483cef051d, type: 2}
+    density: 3
+  - item: {fileID: 11400000, guid: 13ad269d294f5bc4094645f7b705ead7, type: 2}
+    density: 5
+  - item: {fileID: 11400000, guid: 59401638df00a0a40afc1af64c6f7793, type: 2}
+    density: 16
+  - item: {fileID: 11400000, guid: 03e4a826864a85e4db8b49ce1c240852, type: 2}
+    density: 16
+  - item: {fileID: 11400000, guid: c88f96f5efd983c41b1c207925c2ec6e, type: 2}
+    density: 20
+  - item: {fileID: 11400000, guid: 776a5660ebc386b4ea8c44670e600c3c, type: 2}
+    density: 20
+  - item: {fileID: 11400000, guid: 986769a0760289445a5385c5faa026bc, type: 2}
+    density: 20
+  - item: {fileID: 11400000, guid: 3aa6576afcb11314591d9afd2a64e0cd, type: 2}
+    density: 40
+  - item: {fileID: 11400000, guid: 72d78585c2878324e804e8af5eeab970, type: 2}
+    density: 40
+  - item: {fileID: 11400000, guid: 125a334edf9eb324fa3a0fd27ad8c726, type: 2}
+    density: 40
+  - item: {fileID: 11400000, guid: 5f76e589362779241ab79d6150bb76b6, type: 2}
+    density: 60
+  - item: {fileID: 11400000, guid: 5f76e589362779241ab79d6150bb76b6, type: 2}
+    density: 60
+  - item: {fileID: 11400000, guid: c2e7370893575c44ba7a0a3354539f88, type: 2}
+    density: 20
+  - item: {fileID: 11400000, guid: 7dc5040f7095c394588a726821590645, type: 2}
+    density: 20
+  - item: {fileID: 11400000, guid: 022be10f38617864faeda6e8cf9e5ae4, type: 2}
+    density: 20
+  - item: {fileID: 11400000, guid: 8d650a97d878b9641b502cf2677f296e, type: 2}
+    density: 20
+  - item: {fileID: 11400000, guid: c6e447c4f02899546b490fd0c82dc6ee, type: 2}
+    density: 20
+  - item: {fileID: 11400000, guid: c2e7370893575c44ba7a0a3354539f88, type: 2}
+    density: 20

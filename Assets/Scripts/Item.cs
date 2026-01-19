@@ -7,6 +7,7 @@ public class Item : ScriptableObject
     [Tooltip("Prefab of item being placed in the world")]public GameObject item;
     [Tooltip("Adds a rigidbody and mesh collider to the item when spawned")] public bool needsCollision = false;
     [Tooltip("Maximum height where the item can be place")] public float maxHeight = 500f;
+    [Tooltip("Percentage of amount of vertices kept")][Range(0,1)] public float verticesTooKeep = 1f;
     [Space(5)]
     [Header("Variation Settings")]
     [Tooltip("How much should the item be rotated according to where it is placed")][Range(0, 1)] public float rotateTowardsNormal = 0.2f;
