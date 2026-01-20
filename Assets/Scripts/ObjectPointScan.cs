@@ -46,7 +46,7 @@ public class ObjectPointScan : MonoBehaviour
         // Send lidar scanner position and arbitrary point that is selected in inspector
         vfx.SetFloat(LINE_ALPHA_NAME, 0);
         vfx.SetFloat(LIFETIME_NAME, 0.1f);
-        vfx.GetComponent<NetworkObject>().Spawn(true);
+        //vfx.GetComponent<NetworkObject>().Spawn(true);
     }
 
     private void FixedUpdate()

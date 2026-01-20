@@ -47,10 +47,8 @@ public class LidarScannerNetworked : NetworkBehaviour
     private const string TEXTURE_LINE_NAME = "PositionTextureLine";
     private const string TEXTURE_COLOR_LINE_NAME = "ColorTextureLine";
     private const string RESOLUTION_PARAMETER_NAME = "Resolution";
+    private const string LINE_ALPHA_NAME = "LineAlpha";
     private const string LIDAR_SCANNER_POS = "LidarScannerPos";
-
-    // For server-authoritative rotation in your other scripts
-    private float _serverYaw;
 
     // ---- Lifecycle ----
     public override void OnNetworkSpawn()
@@ -268,6 +266,8 @@ public class LidarScannerNetworked : NetworkBehaviour
         }
 
         // Rebuild textures locally
+
+        vfx.SetFloat(LINE_ALPHA_NAME, 1);
         ApplyTexturesLocal();
     }
 
@@ -278,6 +278,8 @@ public class LidarScannerNetworked : NetworkBehaviour
         {
             positionsList.RemoveAt(0);
             colorList.RemoveAt(0);
+
+            vfx.SetFloat(LINE_ALPHA_NAME, 0);
             ApplyTexturesLocal(); // reflect removal
         }
     }
