@@ -107,7 +107,7 @@ public class MeshGenerator : MonoBehaviour
 
     void Awake()
     {
-        SetSeed(0);
+        //SetSeed(0);
     }
 
     void GenerateNoise()

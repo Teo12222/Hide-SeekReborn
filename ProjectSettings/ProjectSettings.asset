@@ -920,10 +920,10 @@ PlayerSettings:
   captureStartupLogs: {}
   activeInputHandler: 2
   windowsGamepadBackendHint: 0
-  cloudProjectId: fa58efde-2a83-44a9-a244-c396f02e8558
+  cloudProjectId: bd37b847-eb8d-4e52-aa55-de57bb71ab34
   framebufferDepthMemorylessMode: 0
   qualitySettingsNames: []
-  projectName: Multiplayer 2026-01-15_14-43-50
+  projectName: Multiplayer
   organizationId: matteo-m-1d1af3f8-8343-40ad-b5d5-bf602f2edc3d
   cloudEnabled: 0
   legacyClampBlendShapeWeights: 0

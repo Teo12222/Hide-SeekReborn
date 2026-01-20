@@ -1,10 +1,11 @@
 using System.Collections;
 using System.Collections.Generic;
+using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.VFX;
 
-public class LidarScanner : MonoBehaviour
+public class LidarScanner : NetworkBehaviour
 {
     private InputAction fire;
     private List<Vector3> positionsList = new();
@@ -43,8 +44,9 @@ public class LidarScanner : MonoBehaviour
     {
         vfx = GetComponentInChildren<VisualEffect>();
         fire = playerInput.actions["Attack"];
+
         CreateNewVisualEffect();
-        ApplyPositions();
+        ApplyPositionsServerRpc();
     }
 
     private void FixedUpdate()
@@ -54,7 +56,7 @@ public class LidarScanner : MonoBehaviour
 
     void Scan()
     {
-        if (fire.IsPressed())
+        if (fire.IsPressed() && IsOwner)
         {
             Vector3 scanPoint = transform.position + transform.forward * range;
             if (Physics.Raycast(transform.position, transform.forward, out RaycastHit cursorHit, range, layerMask))
@@ -90,7 +92,7 @@ public class LidarScanner : MonoBehaviour
                     
                 }
             }
-            ApplyPositions();
+            ApplyPositionsServerRpc();
         }
         vfx.SetVector3(LIDAR_SCANNER_POS, castPoint.position);
     }
@@ -125,7 +127,8 @@ public class LidarScanner : MonoBehaviour
 
     }
 
-    void ApplyPositions()
+    [ServerRpc]
+    void ApplyPositionsServerRpc()
     {
         Vector3[] pos = positionsList.ToArray();
 
