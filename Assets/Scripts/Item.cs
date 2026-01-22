@@ -3,6 +3,9 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "Item", menuName = "Item")]
 public class Item : ScriptableObject
 {
+    [Header("Identity")]
+    [Tooltip("Unique and persistent ID. Must be the same on all clients.")] public int id;
+
     [Header("Item Info")]
     [Tooltip("Prefab of item being placed in the world")]public GameObject item;
     [Tooltip("Adds a rigidbody and mesh collider to the item when spawned")] public bool needsCollision = false;

@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1c18705255a94244e8b33aa641341c4f, type: 3}
   m_Name: SolarPanels
   m_EditorClassIdentifier: 
+  id: 28
   item: {fileID: 8400252228076348884, guid: 7cc06c79e8167114f9ad0f28aac51b91, type: 3}
   needsCollision: 1
   maxHeight: 500

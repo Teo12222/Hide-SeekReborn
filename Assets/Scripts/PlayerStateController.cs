@@ -33,6 +33,7 @@ public class PlayerStateController : NetworkBehaviour
 
     public ZONES selectedZone { get; private set; }
     bool inside=false;
+    bool playing = false;
 
     private void Awake()
     {
@@ -137,10 +138,13 @@ public class PlayerStateController : NetworkBehaviour
         {
             if (health.Value <= 0)
             {
-                SpawnHiderClientRpc();
+                SpawnSeekerClientRpc();
                 health.Value = maxHealth;
                 // Teleport to middle
-
+                cc.enabled = false;
+                transform.position =  GameManager.Instance.teleportPosition;
+                cc.enabled = true;
+                GameManager.Instance.amountOfHiders--;
             }
         }
     }
@@ -207,12 +211,14 @@ public class PlayerStateController : NetworkBehaviour
 
     void PreviousSeeker(InputAction.CallbackContext ctx)
     {
+        if (playing) return;
         Debug.Log("SeekerHelp");
         SpawnSeekerServerRpc();
     }
 
     void NextHider(InputAction.CallbackContext ctx)
     {
+        if (playing) return;
         Debug.Log("HiderHelp");
         SpawnHiderServerRpc();
     }
@@ -234,6 +240,17 @@ public class PlayerStateController : NetworkBehaviour
                 break;
         }
         GameManager.Instance.ReadiedPlayerServerRpc();
+        // Stop players from getting ready again or changing selection
+        playing = true;
+    }
+
+    [ClientRpc]
+    public void ReturnToHubClientRpc()
+    {
+        if (IsOwner)
+        {
+            playing = false;
+        }
     }
 
     private void OnTriggerEnter(Collider other)

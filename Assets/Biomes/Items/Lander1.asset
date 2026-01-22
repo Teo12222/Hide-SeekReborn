@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1c18705255a94244e8b33aa641341c4f, type: 3}
   m_Name: Lander1
   m_EditorClassIdentifier: 
+  id: 16
   item: {fileID: 6885984177398208899, guid: b7bf8ba9edfea994f8103d35706c1441, type: 3}
   needsCollision: 1
   maxHeight: 500

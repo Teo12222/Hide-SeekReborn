@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1c18705255a94244e8b33aa641341c4f, type: 3}
   m_Name: SpaceCraft
   m_EditorClassIdentifier: 
+  id: 29
   item: {fileID: 4508168469630216294, guid: 4116af730709c294a9fc0030e4a04fed, type: 3}
   needsCollision: 1
   maxHeight: 500

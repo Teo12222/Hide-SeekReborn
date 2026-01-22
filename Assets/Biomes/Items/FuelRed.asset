@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1c18705255a94244e8b33aa641341c4f, type: 3}
   m_Name: FuelRed
   m_EditorClassIdentifier: 
+  id: 6
   item: {fileID: 2569199823734712509, guid: 7bdc6604cd2129647bc3dd630c1c0f5f, type: 3}
   needsCollision: 1
   maxHeight: 500

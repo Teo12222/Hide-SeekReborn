@@ -174,8 +174,14 @@ public class LidarScannerNetworked : NetworkBehaviour
                 Debug.Log("Hit");
                 if (cursorHit.collider.tag == "PlayerHider")
                 {
-                    Debug.Log("PlayerHit");
-                    cursorHit.transform.parent.GetComponent<PlayerStateController>().health.Value--;
+                    // Play animation or change color or smth
+
+                    // Deal daamge if game has started
+                    if (GameManager.Instance.gameStarted)
+                    {
+                        Debug.Log("PlayerHit");
+                        cursorHit.transform.parent.GetComponent<PlayerStateController>().health.Value--;
+                    }
                 }
             }
         }
@@ -336,7 +342,7 @@ public class LidarScannerNetworked : NetworkBehaviour
 
         // Build scanPoint in front
         Vector3 scanPoint = transform.position + transform.forward * range;
-        if (Physics.Raycast(transform.position, transform.forward, out RaycastHit cursorHit, range, layerMask))
+        if (Physics.Raycast(transform.position, transform.forward, out RaycastHit cursorHit, range, layerMask, QueryTriggerInteraction.Ignore))
             scanPoint = cursorHit.point;
 
         var newPoints = new List<Vector3>(pointsPerScan);
@@ -347,7 +353,7 @@ public class LidarScannerNetworked : NetworkBehaviour
             Vector3 randomPoint = Random.insideUnitSphere * radius + scanPoint;
             Vector3 dir = (randomPoint - castPoint.position).normalized;
 
-            if (Physics.Raycast(castPoint.position, dir, out RaycastHit hit, range + radius, layerMask))
+            if (Physics.Raycast(castPoint.position, dir, out RaycastHit hit, range + radius, layerMask, QueryTriggerInteraction.Ignore))
             {
                 newPoints.Add(hit.point);
 

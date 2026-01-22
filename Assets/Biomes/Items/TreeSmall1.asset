@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1c18705255a94244e8b33aa641341c4f, type: 3}
   m_Name: TreeSmall1
   m_EditorClassIdentifier: 
+  id: 36
   item: {fileID: 6346282381903262349, guid: 30b662c0888346349835e0b7abcfb98c, type: 3}
   needsCollision: 1
   maxHeight: 500

@@ -12,10 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1c18705255a94244e8b33aa641341c4f, type: 3}
   m_Name: PlatformLander1
   m_EditorClassIdentifier: 
+  id: 20
   item: {fileID: 5115516467746780510, guid: f75ebd8f32fe5aa48896562ec896a524, type: 3}
   needsCollision: 1
   maxHeight: 500
   verticesTooKeep: 0.3
+  canShapeshift: 0
   rotateTowardsNormal: 0.2
   rotationRange: {x: 0, y: 360}
   minScale: {x: 0.9, y: 0.9, z: 0.9}

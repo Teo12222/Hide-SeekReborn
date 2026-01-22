@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1c18705255a94244e8b33aa641341c4f, type: 3}
   m_Name: Trashcan
   m_EditorClassIdentifier: 
+  id: 33
   item: {fileID: 7791086377243798825, guid: 3e11c4e410d74e24f99d83d6a5048ba0, type: 3}
   needsCollision: 1
   maxHeight: 500

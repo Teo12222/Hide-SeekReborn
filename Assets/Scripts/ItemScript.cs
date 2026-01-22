@@ -1,11 +1,10 @@
-using Unity.Netcode;
 using UnityEngine;
 
-[RequireComponent(typeof(NetworkObject))]
+//[RequireComponent(typeof(NetworkObject))]
 //[RequireComponent(typeof(Rigidbody))]
-public class ItemScript : NetworkBehaviour
+public class ItemScript : MonoBehaviour
 {
-    public Item item;
+    public int itemId;
     
 
 }

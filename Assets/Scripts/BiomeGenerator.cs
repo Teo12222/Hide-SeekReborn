@@ -104,8 +104,8 @@ public class BiomeGenerator : MonoBehaviour
         if (selectedItem.item.canShapeshift)
         {
             newItem.transform.tag = "ItemShapeshift";
-            newItem.AddComponent<ItemScript>().item = selectedItem.item;
-            newItem.GetComponent<NetworkObject>().Spawn(true);
+            newItem.AddComponent<ItemScript>().itemId = selectedItem.item.id;
+            //newItem.GetComponent<NetworkObject>().Spawn(true);
         }
         else
             newItem.transform.tag = "Item";

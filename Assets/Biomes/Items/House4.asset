@@ -12,9 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1c18705255a94244e8b33aa641341c4f, type: 3}
   m_Name: House4
   m_EditorClassIdentifier: 
+  id: 13
   item: {fileID: 1460063542825335938, guid: 5fc72f8e33812064889b71dbff6f9c2d, type: 3}
   needsCollision: 1
   maxHeight: 500
+  verticesTooKeep: 1
+  canShapeshift: 0
   rotateTowardsNormal: 0.2
   rotationRange: {x: 0, y: 360}
   minScale: {x: 0.9, y: 0.9, z: 0.9}

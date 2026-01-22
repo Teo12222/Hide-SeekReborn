@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1c18705255a94244e8b33aa641341c4f, type: 3}
   m_Name: Barrel2
   m_EditorClassIdentifier: 
+  id: 2
   item: {fileID: 8174961535488328064, guid: e57328a84ab756d4385743bf4c6117b0, type: 3}
   needsCollision: 1
   maxHeight: 500

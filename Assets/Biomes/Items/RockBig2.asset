@@ -12,9 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1c18705255a94244e8b33aa641341c4f, type: 3}
   m_Name: RockBig2
   m_EditorClassIdentifier: 
+  id: 25
   item: {fileID: 8589709715276468264, guid: 0852a7628f4fd3343bfff806d354d9df, type: 3}
   needsCollision: 1
   maxHeight: 500
+  verticesTooKeep: 1
+  canShapeshift: 0
   rotateTowardsNormal: 0.2
   rotationRange: {x: 0, y: 360}
   minScale: {x: 0.9, y: 0.9, z: 0.9}

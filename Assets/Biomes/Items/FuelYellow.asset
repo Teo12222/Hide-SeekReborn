@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1c18705255a94244e8b33aa641341c4f, type: 3}
   m_Name: FuelYellow
   m_EditorClassIdentifier: 
+  id: 8
   item: {fileID: 744758622815946113, guid: 0f199e8c0f13d3746966ba46090f1fdf, type: 3}
   needsCollision: 1
   maxHeight: 500

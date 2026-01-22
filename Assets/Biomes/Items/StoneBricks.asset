@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1c18705255a94244e8b33aa641341c4f, type: 3}
   m_Name: StoneBricks
   m_EditorClassIdentifier: 
+  id: 30
   item: {fileID: 7151144671141330768, guid: a2ad91c1801665e4084256e536707091, type: 3}
   needsCollision: 1
   maxHeight: 500

@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1c18705255a94244e8b33aa641341c4f, type: 3}
   m_Name: RockOrange1
   m_EditorClassIdentifier: 
+  id: 26
   item: {fileID: 4448457911606029651, guid: e4710bda8d972ee478918d303f814dbd, type: 3}
   needsCollision: 1
   maxHeight: 500

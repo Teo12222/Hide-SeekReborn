@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1c18705255a94244e8b33aa641341c4f, type: 3}
   m_Name: Gold
   m_EditorClassIdentifier: 
+  id: 10
   item: {fileID: 4593833919412104900, guid: f10a31c52dd919743a3de81b5d615f0f, type: 3}
   needsCollision: 1
   maxHeight: 500

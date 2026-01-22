@@ -1,3 +1,4 @@
+using NUnit.Framework.Internal.Execution;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -113,14 +114,18 @@ public class Shapeshift : NetworkBehaviour
         if (!hit.collider.CompareTag("ItemShapeshift"))
             return;
 
-        var itemScript = hit.collider.GetComponent<ItemScript>();
-        if (itemScript == null || !itemScript.item.canShapeshift)
+
+        ItemScript itemScript = hit.collider.GetComponent<ItemScript>();
+        if (itemScript == null)
             return;
 
-        NetworkObject itemNetObj = itemScript.NetworkObject;
+        Item item = ItemDatabase.Instance.Get(itemScript.itemId);
+        if (item == null || !item.canShapeshift)
+            return;
+
 
         UpdateMeshesClientRpc(
-            new NetworkObjectReference(itemNetObj),
+            item.id,
             hit.transform.parent.localScale
         );
 
@@ -128,16 +133,11 @@ public class Shapeshift : NetworkBehaviour
 
 
     [ClientRpc]
-    void UpdateMeshesClientRpc(NetworkObjectReference itemRef, Vector3 newTransformScale)
+    void UpdateMeshesClientRpc(int id, Vector3 newTransformScale)
     {
-        if (!itemRef.TryGet(out NetworkObject netObj))
+        Item item = ItemDatabase.Instance.Get(id);
+        if (item == null)
             return;
-
-        ItemScript itemScript = netObj.GetComponent<ItemScript>();
-        if (itemScript == null)
-            return;
-
-        Item item = itemScript.item;
 
         Mesh mesh = item.item.GetComponent<MeshFilter>().sharedMesh;
         filter.mesh = mesh;

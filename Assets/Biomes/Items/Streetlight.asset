@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1c18705255a94244e8b33aa641341c4f, type: 3}
   m_Name: Streetlight
   m_EditorClassIdentifier: 
+  id: 31
   item: {fileID: 378524630861238713, guid: a74aa83f378166a419802ce58aa3c53b, type: 3}
   needsCollision: 1
   maxHeight: 500
