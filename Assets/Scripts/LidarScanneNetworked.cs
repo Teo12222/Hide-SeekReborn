@@ -1,4 +1,3 @@
-
 using System.Collections;
 using System.Collections.Generic;
 using Unity.Netcode;
@@ -9,10 +8,11 @@ using UnityEngine.VFX;
 public class LidarScannerNetworked : NetworkBehaviour
 {
     // ---------- Input ----------
-    [SerializeField] private PlayerInput playerInput;  // must be on the player prefab
+    [SerializeField] private PlayerInput playerInput;  // On the player prefab
     private InputAction fire;
+    private InputAction shoot;
 
-    // ---------- VFX / textures ----------
+    // ---------- VFX / textures (client-only) ----------
     [SerializeField] private VisualEffect vfxPrefab;
     private VisualEffect vfx;
 
@@ -23,14 +23,15 @@ public class LidarScannerNetworked : NetworkBehaviour
 
     private Color[] positions;       // main positions (encoded as Color)
     private Color[] colors;          // main colors
-    private Color[] positionsLine;   // last N points for line effect
+    private Color[] positionsLine;   // last N points
     private Color[] colorsLine;
 
-    // ---------- Buffers ----------
+    // ---------- Local buffers (client-only rendering) ----------
     private readonly List<Vector3> positionsList = new();
     private readonly List<Color> colorList = new();
 
-    // ---------- Scene refs & params ----------
+    // ---------- Scene & params ----------
+    [SerializeField] GameObject gun;
     [SerializeField] private Transform castPoint;
     [SerializeField] private LayerMask layerMask;
 
@@ -41,62 +42,222 @@ public class LidarScannerNetworked : NetworkBehaviour
 
     [SerializeField] private int resolution = 100;
 
+    // Server scan rate control
+    [SerializeField] private float serverScanInterval = 0.05f; // 20 Hz
+    private float serverScanTimer;
+
     // VFX parameter names
     private const string TEXTURE_NAME = "PositionTexture";
     private const string TEXTURE_COLOR_NAME = "ColorTexture";
     private const string TEXTURE_LINE_NAME = "PositionTextureLine";
     private const string TEXTURE_COLOR_LINE_NAME = "ColorTextureLine";
     private const string RESOLUTION_PARAMETER_NAME = "Resolution";
-    private const string LINE_ALPHA_NAME = "LineAlpha";
     private const string LIDAR_SCANNER_POS = "LidarScannerPos";
+    private const string LINE_ALPHA_NAME = "LineAlpha";
 
-    // ---- Lifecycle ----
+    // ---- Network variables (server-authoritative) ----
+    // Owner can set IsFiring; everyone can read.
+    private readonly NetworkVariable<bool> IsFiring = new(
+        false,
+        NetworkVariableReadPermission.Everyone,
+        NetworkVariableWritePermission.Owner
+    );
+
+
+    private string ownerActionMapName = "Player"; // set to your map name
+
+
+    private void Awake()
+    {
+        // Make sure we actually have a PlayerInput reference at runtime
+        if (!playerInput) playerInput = GetComponent<PlayerInput>();
+    }
+
     public override void OnNetworkSpawn()
     {
-        // Input only for owner
-        if (IsOwner && playerInput != null)
+        // Enable input only for the local owner on this client
+        if (IsClient)
         {
-            fire = playerInput.actions["Attack"];
+            if (IsOwner)
+                EnableOwnerInput();
+            else
+                DisableNonOwnerInput();
         }
 
-        // Instantiate local VFX on clients (each client has its own VFX instance to render)
         if (IsClient)
             CreateNewVisualEffectLocal();
-
-        // Nothing VFX-related should run on server (no need to render there)
     }
+
+    private void EnableOwnerInput()
+    {
+        if (!playerInput)
+        {
+            Debug.LogError("[Lidar] No PlayerInput found on owner.");
+            return;
+        }
+
+        // Prevent PlayerInput from auto-switching devices/schemes mid-session
+        playerInput.neverAutoSwitchControlSchemes = true;
+
+        // Make sure the correct action map is active
+        if (!string.IsNullOrEmpty(ownerActionMapName) &&
+            playerInput.currentActionMap?.name != ownerActionMapName)
+        {
+            playerInput.SwitchCurrentActionMap(ownerActionMapName);
+        }
+
+        // Get and enable the Attack action explicitly
+        fire = playerInput.actions?["Attack"];
+        shoot = playerInput.actions?["Shoot"];
+        if (fire == null)
+        {
+            Debug.LogError("[Lidar] 'Attack' action not found in the current action map.");
+            return;
+        }
+
+        // Enable either the whole map or the single action
+        if (!fire.actionMap.enabled) fire.actionMap.Enable();
+        if (!fire.enabled) fire.Enable();
+        // Enable either the whole map or the single action
+        if (!shoot.actionMap.enabled) shoot.actionMap.Enable();
+        if (!shoot.enabled) shoot.Enable();
+
+        // Recommended: use events so you don't have to poll every frame
+        fire.performed += OnFirePerformed;
+        fire.canceled += OnFireCanceled;
+
+        shoot.performed += OnShoot;
+    }
+
+    private void DisableNonOwnerInput()
+    {
+        // On this client, this object represents a remote player. Disable their PlayerInput
+        // so it doesn't try to pair with local devices.
+        if (playerInput)
+        {
+            // Option 1: disable the component outright.
+            playerInput.enabled = false;
+
+            // Option 2 (if you need PlayerInput for something else): just disable maps.
+            // foreach (var map in playerInput.actions.actionMaps) map.Disable();
+        }
+    }
+
+    private void OnFirePerformed(InputAction.CallbackContext ctx)
+    {
+        // Owner writes to the NetworkVariable; server observes it
+        IsFiring.Value = true;
+        // Debug.Log("[Lidar] Fire performed -> IsFiring = true");
+    }
+
+    private void OnFireCanceled(InputAction.CallbackContext ctx)
+    {
+        IsFiring.Value = false;
+        //Debug.Log("[Lidar] Fire canceled -> IsFiring = false");
+    }
+
+    private void OnShoot(InputAction.CallbackContext ctx)
+    {
+        PerformCastAndDamageServerRpc();
+        Debug.Log("[Lidar] Shoot");
+    }
+
+    [ServerRpc]
+    void PerformCastAndDamageServerRpc()
+    {
+        Debug.Log("Cast");
+        RaycastHit[] hits = Physics.SphereCastAll(transform.position, radius, transform.forward, range);
+        if (hits.Length > 0)
+        {
+            foreach (var cursorHit in hits)
+            {
+                Debug.Log("Hit");
+                if (cursorHit.collider.tag == "PlayerHider")
+                {
+                    Debug.Log("PlayerHit");
+                    cursorHit.transform.parent.GetComponent<PlayerStateController>().health.Value--;
+                }
+            }
+        }
+    }
+
+    private void OnEnable()
+    {
+        gun?.SetActive(true);
+        if (IsClient)
+            if (IsOwner)
+                EnableOwnerInput();
+    }
+
+    private void OnDisable()
+    {
+        gun?.SetActive(false);
+        // clean up event subscriptions
+        if (fire != null)
+        {
+            fire.performed -= OnFirePerformed;
+            fire.canceled -= OnFireCanceled;
+        }
+        if (shoot != null)
+            shoot.performed -= OnShoot;
+        positionsList.Clear();
+        colorList.Clear();
+        ApplyTexturesLocal();
+    }
+
 
     public override void OnDestroy()
     {
         if (vfx != null) Destroy(vfx.gameObject);
     }
 
+    private void Update()
+    {
+        // OWNER: update IsFiring state when input changes (no per-frame RPC)
+        /*if (IsOwner && fire != null)
+        {
+            Debug.Log("Owner and Fire");
+            bool pressed = fire.IsPressed();
+            
+            Debug.Log("Fire" + pressed);
+            if (pressed != IsFiring.Value)
+            {
+                IsFiring.Value = pressed;
+                Debug.Log($"Owner toggled IsFiring={IsFiring.Value}");
+            }
+        }*/
+    }
+
     private void FixedUpdate()
     {
-        // Drive the scanner over the network:
-        // Owner requests scan while Attack is held down
-        if (IsOwner && fire != null && fire.IsPressed())
+        // Server performs scans at a fixed rate when IsFiring
+        if (IsServer)
         {
-            // Let server do the scan from authoritative position
-            RequestScanServerRpc();
+            serverScanTimer -= Time.fixedDeltaTime;
+            if (serverScanTimer <= 0f)
+            {
+                if (IsFiring.Value)
+                {
+                    serverScanTimer = serverScanInterval;
+                    DoServerScanAndBroadcast();
+                }
+            }
         }
 
-        // All clients: keep VFX position updated locally to match this player instance
-        if (vfx != null && castPoint != null)
+        // All clients keep VFX position synced locally for rendering
+        if (IsClient && vfx != null && castPoint != null)
         {
             vfx.SetVector3(LIDAR_SCANNER_POS, castPoint.position);
         }
     }
 
-    // ---- Local VFX creation & texture management (CLIENT ONLY) ----
+    // ---------- Local VFX setup (client-only) ----------
     private void CreateNewVisualEffectLocal()
     {
         if (vfx != null) Destroy(vfx.gameObject);
 
-        var spawnPos = transform.position;
-        vfx = Instantiate(vfxPrefab, spawnPos, Quaternion.identity);
+        vfx = Instantiate(vfxPrefab, transform.position, Quaternion.identity);
         vfx.transform.SetParent(null);
-
         vfx.SetUInt(RESOLUTION_PARAMETER_NAME, (uint)resolution);
 
         texture = new Texture2D(resolution, resolution, TextureFormat.RGBAFloat, false);
@@ -112,13 +273,9 @@ public class LidarScannerNetworked : NetworkBehaviour
         positionsList.Clear();
         colorList.Clear();
 
-        ApplyTexturesLocal(); // initialize textures with empty data
+        ApplyTexturesLocal();
     }
 
-    /// <summary>
-    /// Rebuilds the textures from current buffers and applies to local VFX.
-    /// Runs only on the client (each client renders identical points).
-    /// </summary>
     private void ApplyTexturesLocal()
     {
         if (vfx == null) return;
@@ -128,7 +285,6 @@ public class LidarScannerNetworked : NetworkBehaviour
         int loopLength = positions.Length;
         int indexLine = 0;
 
-        // Build main position/color arrays
         for (int i = 0; i < loopLength; i++)
         {
             if (i < posLength)
@@ -137,7 +293,6 @@ public class LidarScannerNetworked : NetworkBehaviour
                 positions[i] = new Color(p.x - vfxPos.x, p.y - vfxPos.y, p.z - vfxPos.z, 1f);
                 colors[i] = colorList[i];
 
-                // Fill the 'line' arrays with only the newest `linesOnScreen` points
                 if (i >= posLength - linesOnScreen && indexLine < positionsLine.Length)
                 {
                     positionsLine[indexLine] = positions[i];
@@ -152,7 +307,6 @@ public class LidarScannerNetworked : NetworkBehaviour
             }
         }
 
-        // Clear remaining line slots
         for (int i = indexLine; i < positionsLine.Length; i++)
         {
             positionsLine[i] = new Color(0, 0, 0, 0);
@@ -172,31 +326,18 @@ public class LidarScannerNetworked : NetworkBehaviour
         vfx.SetTexture(TEXTURE_COLOR_NAME, textureColor);
         vfx.SetTexture(TEXTURE_LINE_NAME, textureLine);
         vfx.SetTexture(TEXTURE_COLOR_LINE_NAME, textureColorLine);
-
-        // Ensure VFX reinitializes if needed
         vfx.Reinit();
     }
 
-    // ---------- SERVER-AUTH SCANNING ----------
-
-    /// <summary>
-    /// Owner asks server to perform a scan this tick. Server will:
-    /// - compute points,
-    /// - sample colors,
-    /// - enforce capacity,
-    /// - broadcast only NEW points to everyone.
-    /// </summary>
-    [ServerRpc]
-    private void RequestScanServerRpc()
+    // ---------- Server scan + broadcast ----------
+    private void DoServerScanAndBroadcast()
     {
         if (castPoint == null) return;
 
-        // Compute a scanPoint straight ahead
+        // Build scanPoint in front
         Vector3 scanPoint = transform.position + transform.forward * range;
         if (Physics.Raycast(transform.position, transform.forward, out RaycastHit cursorHit, range, layerMask))
-        {
             scanPoint = cursorHit.point;
-        }
 
         var newPoints = new List<Vector3>(pointsPerScan);
         var newColors = new List<Color>(pointsPerScan);
@@ -204,41 +345,34 @@ public class LidarScannerNetworked : NetworkBehaviour
         for (int i = 0; i < pointsPerScan; i++)
         {
             Vector3 randomPoint = Random.insideUnitSphere * radius + scanPoint;
-            Vector3 direction = (randomPoint - castPoint.position).normalized;
+            Vector3 dir = (randomPoint - castPoint.position).normalized;
 
-            if (Physics.Raycast(castPoint.position, direction, out RaycastHit hit, range + radius, layerMask))
+            if (Physics.Raycast(castPoint.position, dir, out RaycastHit hit, range + radius, layerMask))
             {
                 newPoints.Add(hit.point);
 
-                // Attempt to sample color from hit material (server may not have textures on headless builds)
+                // Sample color (may fail on server if textures not readable; fallback to white)
                 Color c = Color.white;
                 var rend = hit.collider.GetComponent<Renderer>();
-                if (rend != null && rend.material != null && rend.material.mainTexture is Texture2D tex)
+                if (rend && rend.material && rend.material.mainTexture is Texture2D tex)
                 {
                     Vector2 uv = hit.textureCoord;
-                    try
+                    if (hit.collider.tag == "PlayerHider")
+                        c = Color.red;
+                    else
                     {
-                        c = tex.GetPixelBilinear(uv.x, uv.y);
-                    }
-                    catch
-                    {
-                        // In case texture is not readable on server build; fallback
-                        c = Color.white;
+                        try { c = tex.GetPixelBilinear(uv.x, uv.y); }
+                        catch { c = Color.white; }
                     }
                 }
                 newColors.Add(c);
             }
         }
 
-        if (newPoints.Count == 0) return;
-
-        // Server keeps no local VFX—just broadcast the new points to everyone.
-        BroadcastNewPointsClientRpc(newPoints.ToArray(), newColors.ToArray());
+        if (newPoints.Count > 0)
+            BroadcastNewPointsClientRpc(newPoints.ToArray(), newColors.ToArray());
     }
 
-    /// <summary>
-    /// Clients receive newly scanned points from server and update their local buffers/VFX.
-    /// </summary>
     [ClientRpc]
     private void BroadcastNewPointsClientRpc(Vector3[] newPoints, Color[] newColors)
     {
@@ -246,12 +380,10 @@ public class LidarScannerNetworked : NetworkBehaviour
         int n = Mathf.Min(newPoints.Length, newColors.Length);
         if (n == 0) return;
 
-        // Append and enforce capacity (resolution*resolution)
         int capacity = resolution * resolution;
 
         for (int i = 0; i < n; i++)
         {
-            // Capacity control: drop oldest if full
             if (positionsList.Count >= capacity)
             {
                 positionsList.RemoveAt(0);
@@ -261,13 +393,11 @@ public class LidarScannerNetworked : NetworkBehaviour
             positionsList.Add(newPoints[i]);
             colorList.Add(newColors[i]);
 
-            // Schedule TTL removal (same behavior as your coroutine) — client-side only
+            // TTL removal (client-only visual behavior)
             StartCoroutine(RemovePointAfterSeconds(5f));
         }
 
-        // Rebuild textures locally
-
-        vfx.SetFloat(LINE_ALPHA_NAME, 1);
+        //vfx.SetFloat(LINE_ALPHA_NAME, 1f);
         ApplyTexturesLocal();
     }
 
@@ -278,9 +408,8 @@ public class LidarScannerNetworked : NetworkBehaviour
         {
             positionsList.RemoveAt(0);
             colorList.RemoveAt(0);
-
-            vfx.SetFloat(LINE_ALPHA_NAME, 0);
-            ApplyTexturesLocal(); // reflect removal
+            //vfx.SetFloat(LINE_ALPHA_NAME, 0f);
+            //ApplyTexturesLocal();
         }
     }
 }

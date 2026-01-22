@@ -6,11 +6,15 @@ TagManager:
   tags:
   - Item
   - Spawn
+  - PlayerHider
+  - ItemShapeshift
+  - Hider
+  - Seeker
   layers:
   - Default
   - TransparentFX
   - Ignore Raycast
-  - 
+  - Player
   - Water
   - UI
   - Invisible

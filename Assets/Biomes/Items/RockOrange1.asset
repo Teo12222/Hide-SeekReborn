@@ -15,6 +15,8 @@ MonoBehaviour:
   item: {fileID: 4448457911606029651, guid: e4710bda8d972ee478918d303f814dbd, type: 3}
   needsCollision: 1
   maxHeight: 500
+  verticesTooKeep: 1
+  canShapeshift: 1
   rotateTowardsNormal: 0.2
   rotationRange: {x: 0, y: 360}
   minScale: {x: 0.9, y: 0.9, z: 0.9}

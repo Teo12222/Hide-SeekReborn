@@ -630,8 +630,8 @@ MonoBehaviour:
       m_Type:
         m_SerializableType: UnityEditor.VFX.AABox, Unity.VisualEffectGraph.Editor,
           Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
-      m_SerializableObject: '{"center":{"x":160.0,"y":0.0,"z":160.0},"size":{"x":360.0,"y":100.0,"z":360.0}}'
-    m_Space: 0
+      m_SerializableObject: '{"center":{"x":160.0,"y":160.0,"z":160.0},"size":{"x":400.0,"y":400.0,"z":400.0}}'
+    m_Space: 1
   m_Property:
     name: bounds
     m_serializedType:

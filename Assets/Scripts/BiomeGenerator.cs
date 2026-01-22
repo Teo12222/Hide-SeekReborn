@@ -2,6 +2,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using Unity.Netcode;
 using Unity.VisualScripting;
 using UnityEngine;
 
@@ -100,7 +101,14 @@ public class BiomeGenerator : MonoBehaviour
             newItem.GetComponent<Rigidbody>().useGravity = false;
             if (newItem.GetComponent<MeshCollider>() == null) newItem.AddComponent<MeshCollider>();
         }
-        newItem.transform.tag = "Item";
+        if (selectedItem.item.canShapeshift)
+        {
+            newItem.transform.tag = "ItemShapeshift";
+            newItem.AddComponent<ItemScript>().item = selectedItem.item;
+            newItem.GetComponent<NetworkObject>().Spawn(true);
+        }
+        else
+            newItem.transform.tag = "Item";
 
         if (newItem.GetComponent<Renderer>())
         {

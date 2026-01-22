@@ -14,6 +14,7 @@ public class ObjectPointScan : MonoBehaviour
 
     [SerializeField] VisualEffect vfxPrefab;
     [SerializeField] float verticesTooKeep = 1f;
+    [SerializeField] bool constant = false;
 
     Color[] vertices;
     Color[] colors;
@@ -26,32 +27,47 @@ public class ObjectPointScan : MonoBehaviour
 
     private void Start()
     {
+        // Spawn vfx
+        vfx = Instantiate(vfxPrefab, new Vector3(0, 0, 0), Quaternion.identity);
+        vfx.transform.parent = null;
+
+       
+        UpdateMesh(verticesTooKeep);
+        
+        // Send lidar scanner position and arbitrary point that is selected in inspector
+        vfx.SetFloat(LINE_ALPHA_NAME, 0);
+        //vfx.GetComponent<NetworkObject>().Spawn(true);
+        if (!constant)
+        {
+            GetVertices();
+            vfx.SetFloat(LIFETIME_NAME, -1f);
+        }
+        else
+        {
+            vfx.SetFloat(LIFETIME_NAME, 0.1f);
+        }
+    }
+
+    public void UpdateMesh(float newVerticesToKeep)
+    {
         Vector3[] verts = GetComponent<MeshFilter>().sharedMesh.vertices;
 
-        newVertLength = (int)(verts.Length * verticesTooKeep);
+        newVertLength = (int)(verts.Length * newVerticesToKeep);
         timesAmount = verts.Length / newVertLength;
         resolution = (int)Mathf.Sqrt(newVertLength);
         vertices = new Color[newVertLength];
         colors = new Color[newVertLength];
 
-        // Spawn vfx
-        vfx = Instantiate(vfxPrefab, new Vector3(0, 0, 0), Quaternion.identity);
-        vfx.transform.parent = null;
 
         vfx.SetUInt(RESOLUTION_PARAMETER_NAME, (uint)resolution);
 
         texture = new Texture2D(resolution, resolution, TextureFormat.RGBAFloat, false); ;
         textureColor = new Texture2D(resolution, resolution, TextureFormat.RGBAFloat, false);
-        
-        // Send lidar scanner position and arbitrary point that is selected in inspector
-        vfx.SetFloat(LINE_ALPHA_NAME, 0);
-        vfx.SetFloat(LIFETIME_NAME, 0.1f);
-        //vfx.GetComponent<NetworkObject>().Spawn(true);
     }
 
     private void FixedUpdate()
     {
-        GetVertices();
+        if (constant) GetVertices();
     }
 
     void GetVertices()
