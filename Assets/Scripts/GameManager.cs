@@ -134,7 +134,7 @@ public class GameManager : NetworkBehaviour
     void GenerateMeshClientRpc()
     {
         FindAnyObjectByType<MeshGenerator>().SetSeed(0);
-    }
+    } 
 
 
     [Rpc(SendTo.Server, InvokePermission=RpcInvokePermission.Everyone)]
