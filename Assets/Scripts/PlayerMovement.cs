@@ -144,6 +144,12 @@ public class PlayerMovement : NetworkBehaviour
         input.Player.Disable();
     }
 
+    private void OnEnable()
+    {
+        input.Player.Enable();
+
+    }
+
     private void Update()
     {
         if (IsOwner)

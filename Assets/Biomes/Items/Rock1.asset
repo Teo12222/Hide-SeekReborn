@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: 22
   item: {fileID: 4975509943736898511, guid: 17667a1d2cb22114295468b0a8f0d45b, type: 3}
+  itemImage: {fileID: 21300000, guid: 4eb25f535d1e1e9419ee6471f35eeca5, type: 3}
   needsCollision: 1
   maxHeight: 500
   verticesTooKeep: 1

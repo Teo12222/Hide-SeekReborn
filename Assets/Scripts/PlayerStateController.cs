@@ -1,4 +1,5 @@
 using System.Collections;
+using TMPro;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -14,18 +15,32 @@ public enum ZONES
 public class PlayerStateController : NetworkBehaviour
 {
     [SerializeField] GameObject blindImage;
+    [SerializeField] GameObject blindBox;
     [SerializeField] GameObject lidarScanner;
     [SerializeField] GameObject shapeshift;
     [SerializeField] int maxHealth;
-
-
+    [Header("UI")]
+    [SerializeField] GameObject canvas;
+    [SerializeField] GameObject seekerUI;
+    [SerializeField] GameObject hiderUI;
+    [SerializeField] TextMeshProUGUI roleText;
+    [SerializeField] TextMeshProUGUI roleSelectionText;
+    [SerializeField] TextMeshProUGUI timerText;
+    [SerializeField] TextMeshProUGUI timerNumberText;
+    [SerializeField] TextMeshProUGUI hidersNumber;
+    [SerializeField] Slider healthBar;
+    [SerializeField] TextMeshProUGUI healthText;
+    [SerializeField] TextMeshProUGUI endText;
+    [Header("Input")]
     [SerializeField] private PlayerInput playerInput;
     InputAction ready;
     InputAction previous1;
     InputAction next2;
 
+    StartUIScript UIScript;
+
     CharacterController cc;
-    public NetworkVariable<int> health = new NetworkVariable<int>(0);
+    [HideInInspector] public NetworkVariable<int> health = new NetworkVariable<int>(0);
 
     private string ownerActionMapName = "Player"; // set to your map name
 
@@ -43,9 +58,23 @@ public class PlayerStateController : NetworkBehaviour
 
     public override void OnNetworkSpawn()
     {
+        hidersNumber.text = "N/A";
+        timerText.text = "";
+        timerNumberText.text = "";
         blindImage.SetActive(false);
         lidarScanner.SetActive(true);
         shapeshift.SetActive(false);
+        seekerUI.SetActive(false);
+        hiderUI.SetActive(false);
+        endText.gameObject.SetActive(false);
+        roleSelectionText.gameObject.SetActive(false);
+        roleText.text = "Current Role: Seeker";
+        canvas.SetActive(false);
+        if (IsOwner)
+        {
+            canvas.SetActive(true);
+            seekerUI.SetActive(true);
+        }
         if (IsServer) health.Value = maxHealth;
         // Enable input only for the local owner on this client
         if (IsClient)
@@ -98,6 +127,9 @@ public class PlayerStateController : NetworkBehaviour
         ready.performed += Ready;
         previous1.performed += PreviousSeeker;
         next2.performed += NextHider;
+        UIScript = FindAnyObjectByType<StartUIScript>();
+        UIScript.SetPauseInput(playerInput, GetComponent<PlayerMovement>());
+
     }
 
     private void DisableNonOwnerInput()
@@ -130,6 +162,7 @@ public class PlayerStateController : NetworkBehaviour
             previous1.performed -= PreviousSeeker;
         if (next2 != null)
             next2.performed -= NextHider;
+        if (UIScript) UIScript.DisablePauseInput();
     }
 
     private void Update()
@@ -138,35 +171,62 @@ public class PlayerStateController : NetworkBehaviour
         {
             if (health.Value <= 0)
             {
-                SpawnSeekerClientRpc();
-                health.Value = maxHealth;
-                // Teleport to middle
-                cc.enabled = false;
-                transform.position =  GameManager.Instance.teleportPosition;
-                cc.enabled = true;
-                GameManager.Instance.amountOfHiders--;
+                StartCoroutine(WaitForDamageAnimation());
             }
         }
+        healthBar.value = health.Value;
+        healthText.text = health.Value + "/" + maxHealth + "\nHP";
+        if (timerText.text != "")
+        {
+            timerNumberText.text = ((int)(GameManager.Instance.timer.Value + 0.5f)).ToString();
+        }
+    }
+
+    IEnumerator WaitForDamageAnimation()
+    {
+        yield return new WaitForSeconds(0.5f);
+        SpawnSeekerClientRpc();
+        health.Value = maxHealth;
+        // Teleport to middle
+        cc.enabled = false;
+        transform.position = GameManager.Instance.teleportPosition;
+        cc.enabled = true;
+        GameManager.Instance.amountOfHiders--;
+        UpdateAmountOfHidersUIClientRpc(GameManager.Instance.amountOfHiders);
+    }
+
+    [ClientRpc]
+    public void UpdateAmountOfHidersUIClientRpc(int amount)
+    {
+        hidersNumber.text = amount.ToString();
+    }
+
+    [ClientRpc]
+    public void UpdateTimerTextUIClientRpc(string text)
+    {
+        timerText.text = text;
     }
 
     [ClientRpc]
     public void BlindClientRpc()
     {
+        blindBox.SetActive(true);
         if (IsOwner)
         {
             blindImage.SetActive(true);
-            StopAllCoroutines();
-            StartCoroutine(WaitForBlindStop());
         }
+        StopAllCoroutines();
+        StartCoroutine(WaitForBlindStop());
     }
 
     IEnumerator WaitForBlindStop()
     {
         yield return new WaitForSeconds(2.5f);
+        blindBox.SetActive(false);
         blindImage.SetActive(false);
     }
 
-    void StartGame()
+    /*void StartGame()
     {
         // Assign/Reset HP
         //Tp straight away if Hider to middle.
@@ -175,29 +235,42 @@ public class PlayerStateController : NetworkBehaviour
         // If Seeker put a 30second timer and then spawn
 
         // Either way give back character controller 
-    }
+    }*/
 
     [ClientRpc]
     void SpawnHiderClientRpc()
     {
         Debug.Log("Hider");
+        roleText.text = "Current Role: Hider";
         col.enabled = false;
         lidarScanner.SetActive(false);
         shapeshift.SetActive(true);
+        if (IsOwner)
+        {
+            hiderUI.SetActive(true);
+            seekerUI.SetActive(false);
+        }
     }
 
     [ClientRpc]
     void SpawnSeekerClientRpc()
     {
         Debug.Log("Seeker");
+        roleText.text = "Current Role: Seeker";
         col.enabled = true;
         shapeshift.SetActive(false);
         lidarScanner.SetActive(true);
+        if (IsOwner)
+        {
+            hiderUI.SetActive(false);
+            seekerUI.SetActive(true);
+        }
     }
 
     [ServerRpc]
     void SpawnHiderServerRpc()
     {
+        col.enabled = false;
         SpawnHiderClientRpc();
         selectedZone = ZONES.HIDER;
     }
@@ -205,6 +278,7 @@ public class PlayerStateController : NetworkBehaviour
     [ServerRpc]
     void SpawnSeekerServerRpc()
     {
+        col.enabled = true;
         SpawnSeekerClientRpc();
         selectedZone = ZONES.SEEKER;
     }
@@ -245,12 +319,51 @@ public class PlayerStateController : NetworkBehaviour
     }
 
     [ClientRpc]
-    public void ReturnToHubClientRpc()
+    public void ReturnToHubClientRpc(bool seekerVictory)
     {
         if (IsOwner)
         {
+            hidersNumber.text = "N/A";
+            timerText.text = "";
+            timerNumberText.text = "";
             playing = false;
+            endText.gameObject.SetActive(true);
+            // logic to determine what to write and whehtehr this player won
+            if (seekerVictory)
+            {
+                endText.text = "Seekers Win";
+                switch (selectedZone)
+                {
+                    case ZONES.HIDER:
+                        endText.color = new Color(1, 0, 0);
+                        break;
+                    case ZONES.SEEKER:
+                        endText.color = new Color(0, 1, 0);
+                        break;
+                }
+            }
+            else
+            {
+                endText.text = "Hiders Win";
+                switch (selectedZone)
+                {
+                    case ZONES.HIDER:
+                        endText.color = new Color(0, 1, 0);
+                        break;
+                    case ZONES.SEEKER:
+                        endText.color = new Color(1, 0, 0);
+                        break;
+                }
+            }
+            StartCoroutine(WaitForEndScreen());
         }
+    }
+
+    IEnumerator WaitForEndScreen()
+    {
+        yield return new WaitForSeconds(2f);
+
+        endText.gameObject.SetActive(false);
     }
 
     private void OnTriggerEnter(Collider other)
@@ -265,6 +378,20 @@ public class PlayerStateController : NetworkBehaviour
             selectedZone = ZONES.SEEKER;
             inside = true;
         }
+        if (IsOwner && inside)
+        {
+            roleSelectionText.gameObject.SetActive(true);
+            switch (selectedZone)
+            {
+                case ZONES.HIDER:
+                    roleSelectionText.text = "Press E to Select Hider";
+                    break;
+                case ZONES.SEEKER:
+                    roleSelectionText.text = "Press E to Select Seeker";
+                    break;
+
+            }
+        }
     }
 
     private void OnTriggerExit(Collider other)
@@ -278,6 +405,10 @@ public class PlayerStateController : NetworkBehaviour
         {
             selectedZone = ZONES.SEEKER;
             inside = false;
+        }
+        if (IsOwner && !inside)
+        {
+            roleSelectionText.gameObject.SetActive(false);
         }
     }
 }

@@ -76,7 +76,7 @@ public class BiomeGenerator : MonoBehaviour
         Vector2 decidedPoint = Vector2.Lerp(points[prng.Next(0, points.Count - 1)], points[prng.Next(0, points.Count - 1)], (float)prng.NextDouble());
         Vector3 rayStart = new Vector3(decidedPoint.x, selectedItem.item.maxHeight, decidedPoint.y);
         //Debug.Log(rayStart);
-        if (!Physics.Raycast(rayStart, Vector3.down, out RaycastHit hit, Mathf.Infinity) || hit.transform.CompareTag("Item"))
+        if (!Physics.Raycast(rayStart, Vector3.down, out RaycastHit hit, Mathf.Infinity) || hit.transform.CompareTag("Item") || hit.transform.CompareTag("ItemShapeshift"))
         {
             if (itemsPlaced >= amountOfItems)
             {

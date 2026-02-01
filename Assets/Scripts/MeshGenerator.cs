@@ -22,6 +22,7 @@ public class MeshGenerator : MonoBehaviour
     int zGridSize;
     GameObject[,] allPoints;
 
+    List<VisualEffect> vfxs = new();
 
     private const string TEXTURE_NAME = "PositionTexture";
     private const string TEXTURE_COLOR_NAME = "ColorTexture";
@@ -439,11 +440,19 @@ public class MeshGenerator : MonoBehaviour
         {
             DestroyImmediate(transform.GetChild(0).gameObject);
         }
+        for (int i = 0; i < vfxs.Count; i++)
+        {
+            DestroyImmediate(vfxs[i].gameObject);
+        }
+        vfxs.Clear();
     }
 
-    public void SetSeed(int setSeed)
+    public void SetSeed(int setSeed, int size, int newBiomeSize)
     {
         seed = setSeed;
+        xSize = size;
+        zSize = size;
+        biomeSize = newBiomeSize;
         Clear();
         GenerateMesh();
         GenerateTexture();
@@ -474,6 +483,7 @@ public class MeshGenerator : MonoBehaviour
         vfx.SetTexture(TEXTURE_LINE_NAME, texture);
         vfx.SetTexture(TEXTURE_COLOR_LINE_NAME, textureColor);
         vfx.Reinit();
+        vfxs.Add(vfx);
     }
 
     public void AddItemVertices(ref List<Vector3> vertices,ref List<Color> colors)

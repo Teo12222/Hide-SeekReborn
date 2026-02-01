@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 [CreateAssetMenu(fileName = "Item", menuName = "Item")]
 public class Item : ScriptableObject
@@ -8,6 +9,7 @@ public class Item : ScriptableObject
 
     [Header("Item Info")]
     [Tooltip("Prefab of item being placed in the world")]public GameObject item;
+    [Tooltip("Spirte of item being placed in the world")]public Sprite itemImage;
     [Tooltip("Adds a rigidbody and mesh collider to the item when spawned")] public bool needsCollision = false;
     [Tooltip("Maximum height where the item can be place")] public float maxHeight = 500f;
     [Tooltip("Percentage of amount of vertices kept")][Range(0,1)] public float verticesTooKeep = 1f;

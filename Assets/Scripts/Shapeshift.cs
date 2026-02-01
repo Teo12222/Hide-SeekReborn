@@ -1,7 +1,10 @@
 using NUnit.Framework.Internal.Execution;
+using System.Collections;
+using TMPro;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 public class Shapeshift : NetworkBehaviour
 {
@@ -11,9 +14,19 @@ public class Shapeshift : NetworkBehaviour
     [SerializeField] private Transform castPoint;
     [SerializeField] private float shapeshiftRange = 3f;
     [SerializeField] private float blindRange = 10f;
+    [SerializeField] private float blindRayDuration = 0.3f;
+    [SerializeField] private float blindCooldown = 10f;
     [SerializeField] GameObject austronat;
     [SerializeField] GameObject genericItem;
     [SerializeField] GameObject gun;
+    [Header("UI")]
+    [SerializeField] Image playerImage;
+    [SerializeField] GameObject cooldown;
+    [SerializeField] Image cooldownImage;
+    [SerializeField] TextMeshProUGUI cooldownText;
+    float currentCooldown = -1;
+    NetworkVariable<bool> canShoot = new NetworkVariable<bool>(true, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+    LineRenderer lineRenderer;
 
     MeshFilter filter;
     MeshRenderer meshRenderer;
@@ -25,6 +38,9 @@ public class Shapeshift : NetworkBehaviour
 
     private void Awake()
     {
+        cooldown.SetActive(false);
+        lineRenderer = GetComponent<LineRenderer>();
+        lineRenderer.enabled = false;
         filter = genericItem.GetComponent<MeshFilter>();
         meshRenderer = genericItem.GetComponent<MeshRenderer>();
         meshCollider = genericItem.GetComponent<MeshCollider>();
@@ -107,7 +123,6 @@ public class Shapeshift : NetworkBehaviour
     [ServerRpc]
     void PerformCastAndShapeshiftServerRpc()
     {
-
         if (!Physics.Raycast(transform.position, transform.forward, out RaycastHit hit, shapeshiftRange))
             return;
 
@@ -126,7 +141,7 @@ public class Shapeshift : NetworkBehaviour
 
         UpdateMeshesClientRpc(
             item.id,
-            hit.transform.parent.localScale
+            hit.transform.localScale
         );
 
     }
@@ -146,7 +161,9 @@ public class Shapeshift : NetworkBehaviour
 
         genericItem.transform.localScale = newTransformScale;
         pointScan.UpdateMesh(item.verticesTooKeep);
+        playerImage.sprite = item.itemImage;
     }
+
 
 
     private void OnShoot(InputAction.CallbackContext ctx)
@@ -157,19 +174,64 @@ public class Shapeshift : NetworkBehaviour
     [ServerRpc]
     void PerformCastAndBlindServerRpc()
     {
+        if (!canShoot.Value) return;
+        Vector3 endRayPos = transform.position + transform.forward * blindRange;
         RaycastHit[] hits = Physics.RaycastAll(transform.position, transform.forward, blindRange);
         if (hits.Length > 0) 
         {
             foreach (RaycastHit cursorHit in hits)
             {
-                Debug.Log("BlindHit");
-                if (cursorHit.collider.tag == "Player")
+                Debug.Log(
+                cursorHit.transform.name);
+                if (cursorHit.transform.gameObject.GetComponent<Collider>().enabled && cursorHit.collider.tag == "Player")
                 {
                     Debug.Log("BlindPlayer");
                     cursorHit.transform.GetComponent<PlayerStateController>().BlindClientRpc();
+                    endRayPos = cursorHit.point;
                 }
             }
         }
+        ShowBlindRayClientRpc(castPoint.position, endRayPos);
+    }
+
+    [ClientRpc]
+    void ShowBlindRayClientRpc(Vector3 start, Vector3 end)
+    {
+        lineRenderer.enabled = true;
+        lineRenderer.SetPositions(new Vector3[]{ start, end});
+        StartCoroutine(BlindRayAnim(start, end));
+        if (IsOwner)
+        {
+            StartCoroutine(BlindCooldown());
+        }
+    }
+
+    IEnumerator BlindRayAnim(Vector3 start, Vector3 end)
+    {
+        float elapsed = 0f;
+        while(elapsed < blindRayDuration)
+        {
+            lineRenderer.SetPosition(1, Vector3.Lerp(start, end, elapsed / blindRayDuration));
+            elapsed += Time.deltaTime;
+            yield return null;
+        }
+        lineRenderer.enabled = false;
+    } 
+
+    IEnumerator BlindCooldown()
+    {
+        canShoot.Value = false;
+        cooldown.SetActive(true);
+        if (currentCooldown < 0) currentCooldown = blindCooldown;
+        while (currentCooldown >= 0)
+        {
+            currentCooldown -= Time.deltaTime;
+            cooldownText.text = ((int)(currentCooldown + 0.5f)).ToString();
+            cooldownImage.fillAmount = 1 - currentCooldown / blindCooldown;
+            yield return null;
+        }
+        canShoot.Value = true;
+        cooldown.SetActive(false);
     }
 
     private void OnEnable()
@@ -177,12 +239,15 @@ public class Shapeshift : NetworkBehaviour
         austronat?.SetActive(false);
         genericItem?.SetActive(true);
         if (IsClient)
+        {
             if (IsOwner)
             {
                 EnableOwnerInput();
                 gun?.SetActive(true);
                 Debug.Log("ShowGun");
             }
+        }
+        if (currentCooldown >= 0) StartCoroutine(BlindCooldown());
     }
 
     private void OnDisable()
@@ -196,6 +261,7 @@ public class Shapeshift : NetworkBehaviour
             fire.performed -= OnFirePerformed;
             shoot.performed -= OnShoot;
         }
+        
     }
 
 }

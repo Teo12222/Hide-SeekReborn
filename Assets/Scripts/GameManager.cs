@@ -9,11 +9,14 @@ public class GameManager : NetworkBehaviour
 
     [SerializeField] float hideTime = 30f;
     [SerializeField] float searchTime = 180f;
+    [SerializeField] GameObject scanPoint;
 
     public Vector3 teleportPosition { get; private set; }
     int readiedPlayers;
     public bool gameStarted {get; private set;}
     public int amountOfHiders {get; set;}
+
+    [HideInInspector] public NetworkVariable<float> timer = new NetworkVariable<float>(0);
 
     private void Awake()
     {
@@ -28,7 +31,7 @@ public class GameManager : NetworkBehaviour
             return;
         }
         Instance = this;
-        DontDestroyOnLoad(gameObject);
+        //DontDestroyOnLoad(gameObject);
 
     }
 
@@ -36,11 +39,16 @@ public class GameManager : NetworkBehaviour
     {
         if (IsServer)
         {
-            if (readiedPlayers >= NetworkManager.Singleton.ConnectedClients.Count)
+            int amountOfPlayers = NetworkManager.Singleton.ConnectedClients.Count;
+            if (readiedPlayers >= amountOfPlayers)
             {
-                // Calculate size of terrain and where the middle is and set 
-                teleportPosition = new Vector3(160, 160, 160);
-                GenerateMeshClientRpc();
+                // Calculate size of terrain and where the middle is and set teleport position, and move 
+                int size = (int)Mathf.Lerp(10f, 32f, amountOfPlayers / 16f);
+                int biomeSize = (int)Mathf.Lerp(4f, 8f, amountOfPlayers / 16f);
+                float middle = size * 5f;
+                scanPoint.transform.position = new Vector3(middle, scanPoint.transform.position.y, middle);
+                teleportPosition = new Vector3(middle, 50, middle);
+                GenerateMeshClientRpc(Random.Range(-10000, 1000), size, biomeSize);
                 GameObject[] players = GameObject.FindGameObjectsWithTag("Player");
                 foreach (GameObject p in players)
                 {
@@ -52,6 +60,10 @@ public class GameManager : NetworkBehaviour
                         amountOfHiders++;
                     }
                     cc.enabled = true;
+                }
+                foreach (GameObject p in players)
+                {
+                    p.GetComponent<PlayerStateController>().UpdateAmountOfHidersUIClientRpc(amountOfHiders);
                 }
                 readiedPlayers = 0; 
                 gameStarted = true;
@@ -66,7 +78,16 @@ public class GameManager : NetworkBehaviour
 
     IEnumerator WaitForSeekerStart()
     {
-        yield return new WaitForSeconds(hideTime);
+        timer.Value = hideTime;
+        foreach (GameObject p in GameObject.FindGameObjectsWithTag("Player"))
+        {
+            p.GetComponent<PlayerStateController>().UpdateTimerTextUIClientRpc("Hiding Time:");
+        }
+        while (timer.Value >= 0)
+        {
+            timer.Value -= Time.deltaTime;
+            yield return null;
+        }
         GameObject[] players = GameObject.FindGameObjectsWithTag("Player");
         foreach (GameObject p in players)
         {
@@ -83,7 +104,16 @@ public class GameManager : NetworkBehaviour
 
     IEnumerator WaitForEndOfTime()
     {
-        yield return new WaitForSeconds(searchTime);
+        timer.Value = searchTime; 
+        foreach (GameObject p in GameObject.FindGameObjectsWithTag("Player"))
+        {
+            p.GetComponent<PlayerStateController>().UpdateTimerTextUIClientRpc("Seeking Time:");
+        }
+        while (timer.Value >= 0f)
+        {
+            timer.Value -= Time.deltaTime;
+            yield return null;
+        }
         EndGame(false);
     }
 
@@ -126,14 +156,14 @@ public class GameManager : NetworkBehaviour
                 p.transform.position = spawn.position;
                 cc.enabled = true;
             }
-            p.GetComponent<PlayerStateController>().ReturnToHubClientRpc();
+            p.GetComponent<PlayerStateController>().ReturnToHubClientRpc(seekerVictory);
         }
     }
 
     [ClientRpc]
-    void GenerateMeshClientRpc()
+    void GenerateMeshClientRpc(int seed, int size, int biomeSize)
     {
-        FindAnyObjectByType<MeshGenerator>().SetSeed(0);
+        FindAnyObjectByType<MeshGenerator>().SetSeed(seed, size, biomeSize);
     } 
 
 

@@ -1,8 +1,10 @@
 using System.Collections;
 using System.Collections.Generic;
+using TMPro;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 using UnityEngine.VFX;
 
 public class LidarScannerNetworked : NetworkBehaviour
@@ -35,7 +37,8 @@ public class LidarScannerNetworked : NetworkBehaviour
     [SerializeField] private Transform castPoint;
     [SerializeField] private LayerMask layerMask;
 
-    [SerializeField] private float radius = 10f;
+    [Header("Lidar Settings")]
+    [Tooltip("Used same for bopth lidar and damage")][SerializeField] private float radius = 10f;
     [SerializeField] private int pointsPerScan = 40;
     [SerializeField] private int linesOnScreen = 100;
     [SerializeField] private float range = 10f;
@@ -45,6 +48,21 @@ public class LidarScannerNetworked : NetworkBehaviour
     // Server scan rate control
     [SerializeField] private float serverScanInterval = 0.05f; // 20 Hz
     private float serverScanTimer;
+
+
+    [Header("Damage Settings")]
+    [SerializeField] GameObject spherePrefab;
+    [SerializeField] float castDuration = 0.5f;
+    [SerializeField] int numberOfSpheres = 5;
+    [SerializeField] float damageCooldown;
+
+
+    [Header("UI")]
+    [SerializeField] GameObject cooldown;
+    [SerializeField] Image cooldownImage;
+    [SerializeField] TextMeshProUGUI cooldownText;
+    float currentCooldown = -1;
+    NetworkVariable<bool> canShoot = new NetworkVariable<bool>(true, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
 
     // VFX parameter names
     private const string TEXTURE_NAME = "PositionTexture";
@@ -166,7 +184,9 @@ public class LidarScannerNetworked : NetworkBehaviour
     void PerformCastAndDamageServerRpc()
     {
         Debug.Log("Cast");
+        if (!canShoot.Value) return;
         RaycastHit[] hits = Physics.SphereCastAll(transform.position, radius, transform.forward, range);
+        StartCoroutine(ShowSphereCast(castPoint.transform.position, transform.position + transform.forward * range));
         if (hits.Length > 0)
         {
             foreach (var cursorHit in hits)
@@ -175,7 +195,7 @@ public class LidarScannerNetworked : NetworkBehaviour
                 if (cursorHit.collider.tag == "PlayerHider")
                 {
                     // Play animation or change color or smth
-
+                    cursorHit.collider.GetComponent<HiderDamage>()?.ShowTakeDamageClientRpc();
                     // Deal daamge if game has started
                     if (GameManager.Instance.gameStarted)
                     {
@@ -185,6 +205,52 @@ public class LidarScannerNetworked : NetworkBehaviour
                 }
             }
         }
+
+        CooldownClientRpc();
+    }
+
+    //https://www.youtube.com/watch?v=GSX4ZKaSDag
+    IEnumerator ShowSphereCast(Vector3 start, Vector3 end)
+    {
+        float timeBetweenSpheres = castDuration / numberOfSpheres;
+        List<GameObject> spheres = new();
+        for (int i = 0; i < numberOfSpheres; i++)
+        {
+            GameObject sphere = Instantiate(spherePrefab, Vector3.Lerp(start, end, i / (float)(numberOfSpheres-1)), Quaternion.identity);
+            sphere.GetComponent<NetworkObject>().Spawn(false);
+            sphere.transform.localScale = Vector3.Lerp(new Vector3(20, 20, 20), new Vector3(200, 200, 200), i / (float)(numberOfSpheres - 1));
+            spheres.Add(sphere);
+            yield return new WaitForSeconds(timeBetweenSpheres);
+        }
+        yield return new WaitForSeconds(castDuration);
+        foreach (var sphere in spheres)
+        {
+            sphere.GetComponent<NetworkObject>().Despawn(true);
+        }
+        spheres.Clear();
+    }
+
+    [ClientRpc]
+    void CooldownClientRpc()
+    {
+        if (IsOwner)
+            StartCoroutine(DamageCooldown());
+    }
+
+    IEnumerator DamageCooldown()
+    {
+        canShoot.Value = false;
+        cooldown.SetActive(true);
+        if (currentCooldown < 0) currentCooldown = damageCooldown;
+        while (currentCooldown >= 0)
+        {
+            currentCooldown -= Time.deltaTime;
+            cooldownText.text = ((int)(currentCooldown + 0.5f)).ToString();
+            cooldownImage.fillAmount = 1 - currentCooldown / damageCooldown;
+            yield return null;
+        }
+        canShoot.Value = true;
+        cooldown.SetActive(false);
     }
 
     private void OnEnable()
@@ -193,6 +259,7 @@ public class LidarScannerNetworked : NetworkBehaviour
         if (IsClient)
             if (IsOwner)
                 EnableOwnerInput();
+        if (currentCooldown >= 0) StartCoroutine(DamageCooldown());
     }
 
     private void OnDisable()

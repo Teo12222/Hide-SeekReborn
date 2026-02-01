@@ -25,9 +25,12 @@ public class ObjectPointScan : MonoBehaviour
     int timesAmount;
     int resolution;
 
+    public bool isRed {get; set;}
+
     private void Start()
     {
         // Spawn vfx
+        isRed = false;
         vfx = Instantiate(vfxPrefab, new Vector3(0, 0, 0), Quaternion.identity);
         vfx.transform.parent = null;
 
@@ -89,7 +92,8 @@ public class ObjectPointScan : MonoBehaviour
             {
                 Vector3 vertPos = transform.TransformPoint(verts[i * timesAmount]);
                 vertices[i] = new Color(vertPos.x, vertPos.y, vertPos.z, 1);
-                colors[i] = tex.GetPixelBilinear(uvs[i * timesAmount].x, uvs[i * timesAmount].y);
+                if (isRed) colors[i] = new Color(1, 0, 0, 1);
+                else colors[i] = tex.GetPixelBilinear(uvs[i * timesAmount].x, uvs[i * timesAmount].y);
             }
         }
 
