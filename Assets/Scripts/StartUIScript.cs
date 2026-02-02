@@ -1,63 +1,56 @@
-using System.Threading.Tasks;
-using Unity.Netcode;
-using Unity.Services.Authentication;
-using Unity.Services.Core;
+
 using Unity.Services.Multiplayer;
 using Unity.Services.Vivox;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-public class StartUIScript : NetworkBehaviour
+public class StartUIScript : MonoBehaviour
 {
     [SerializeField] GameObject startMenu;
     [SerializeField] GameObject pauseMenu;
     InputAction pause;
     PlayerMovement playerController;
-
-    readonly string channelName = "Game";
+    VivoxPlayer vivoxPlayer;
 
     private void Start()
     {
         pauseMenu.SetActive(false);
-        InitializeAsync();
+        //InitializeAsync();
     }
 
-    async void InitializeAsync()
+    /*async void InitializeAsync()
     {
-       // await UnityServices.InitializeAsync();
+        //await UnityServices.InitializeAsync();
         //await AuthenticationService.Instance.SignInAnonymouslyAsync();
 
         await VivoxService.Instance.InitializeAsync();
-    }
+    }*/
 
- 
+    //public async void FirstJoinChat()
+    //{
+    //    Debug.Log("Joining CHat"); 
+    //    LoginOptions options = new LoginOptions();
+    //    options.DisplayName = "UserDisplayName";
+    //    options.EnableTTS = true;
+    //    await VivoxService.Instance.LoginAsync(options);
 
-    async void FirstJoinChat()
-    {
-        Debug.Log("Joining CHat");
-        //await VivoxService.Instance.LeaveAllChannelsAsync();
+    //    Debug.Log("Joining CHat1");
+    //    ChannelOptions channelOptions = new ChannelOptions();
+    //    channelOptions.MakeActiveChannelUponJoining = true;
+    //    await VivoxService.Instance.JoinEchoChannelAsync(channelName, ChatCapability.AudioOnly, channelOptions);
 
-        Debug.Log("Joining CHat1");
-        ChannelOptions channelOptions = new ChannelOptions();
-        channelOptions.MakeActiveChannelUponJoining = true;
-        await VivoxService.Instance.JoinGroupChannelAsync(channelName, ChatCapability.TextAndAudio, channelOptions);
-
-        Debug.Log("Joining CHa2t");
-        VivoxService.Instance.UnmuteInputDevice();
-        Debug.Log("Joining CHat3");
-    }
+    //    Debug.Log("Joining CHa2t");
+    //    //VivoxService.Instance.UnmuteInputDevice();
+    //    Debug.Log("Joining CHat3");
+    //}
 
     public void HideMenu(ISession s)
     {
         startMenu.SetActive(false);
 
-        FirstJoinChat();
+        //FirstJoinChat();
     }
 
-    public async void JoinEchoChannelAsync()
-    {
-        await VivoxService.Instance.JoinEchoChannelAsync(channelName, ChatCapability.TextAndAudio);
-    }
 
     public async void QuitGame()
     {
@@ -65,7 +58,7 @@ public class StartUIScript : NetworkBehaviour
         Application.Quit();
     }
 
-    public void SetPauseInput(PlayerInput playerInput, PlayerMovement player)
+    public void SetPauseInput(PlayerInput playerInput, PlayerMovement player, VivoxPlayer vivox)
     {
         playerController = player;
         pause = playerInput.actions?["Pause"];
@@ -73,6 +66,8 @@ public class StartUIScript : NetworkBehaviour
         if (!pause.actionMap.enabled) pause.actionMap.Enable();
         if (!pause.enabled) pause.Enable();
         pause.performed += Pause;
+        vivoxPlayer = vivox; 
+        //await vivoxPlayer.LogInToVivoxAndJoinAsync();
     }
 
     public void DisablePauseInput()

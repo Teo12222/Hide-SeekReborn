@@ -27,7 +27,9 @@ public class Shapeshift : NetworkBehaviour
     float currentCooldown = -1;
     NetworkVariable<bool> canShoot = new NetworkVariable<bool>(true, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     LineRenderer lineRenderer;
-
+    [Header("Sounds")]
+    [SerializeField] string blindSound;
+    [SerializeField] string reloadSound;
     MeshFilter filter;
     MeshRenderer meshRenderer;
     MeshCollider meshCollider;
@@ -192,6 +194,7 @@ public class Shapeshift : NetworkBehaviour
             }
         }
         ShowBlindRayClientRpc(castPoint.position, endRayPos);
+        SoundManager.Instance.PlaySoundClipClientRpc(blindSound, transform.position, 1f);
     }
 
     [ClientRpc]
@@ -232,6 +235,7 @@ public class Shapeshift : NetworkBehaviour
         }
         canShoot.Value = true;
         cooldown.SetActive(false);
+        SoundManager.Instance.PlaySoundClip(reloadSound, transform.position, 1f);
     }
 
     private void OnEnable()

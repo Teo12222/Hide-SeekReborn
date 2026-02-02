@@ -625,7 +625,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: e08ac06e0e900924aa6c188258ed3d60, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 7ecb3db91f5938f4e84a6aa48cabd72b, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -1937,7 +1937,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: e08ac06e0e900924aa6c188258ed3d60, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 7ecb3db91f5938f4e84a6aa48cabd72b, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -2834,7 +2834,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: e08ac06e0e900924aa6c188258ed3d60, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 7ecb3db91f5938f4e84a6aa48cabd72b, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -2910,7 +2910,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: e08ac06e0e900924aa6c188258ed3d60, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 7ecb3db91f5938f4e84a6aa48cabd72b, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -3993,7 +3993,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: e08ac06e0e900924aa6c188258ed3d60, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 7ecb3db91f5938f4e84a6aa48cabd72b, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -4520,6 +4520,8 @@ MonoBehaviour:
   cooldown: {fileID: 8159139431533168803}
   cooldownImage: {fileID: 1079310380484724818}
   cooldownText: {fileID: 7614638783859624554}
+  blindSound: blind
+  reloadSound: reload
 --- !u!120 &4704487908217161459
 LineRenderer:
   serializedVersion: 2
@@ -5254,7 +5256,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: e08ac06e0e900924aa6c188258ed3d60, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 7ecb3db91f5938f4e84a6aa48cabd72b, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -5600,7 +5602,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0, g: 0, b: 0, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -6480,6 +6482,7 @@ GameObject:
   - component: {fileID: 2883513265525697459}
   - component: {fileID: -7662601259530601426}
   - component: {fileID: 7718220430432947123}
+  - component: {fileID: 6042623890551930455}
   m_Layer: 3
   m_Name: Player
   m_TagString: Player
@@ -6836,6 +6839,20 @@ MonoBehaviour:
   playerInput: {fileID: 142837877029718673}
   health:
     m_InternalValue: 0
+--- !u!114 &6042623890551930455
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8752887945985054007}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4135dd705ccd5174b99beadf2ade1cc7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  ShowTopMostFoldoutHeaderGroup: 1
+  playerHead: {fileID: 4612927743180898956}
 --- !u!1 &8871079944861142316
 GameObject:
   m_ObjectHideFlags: 0

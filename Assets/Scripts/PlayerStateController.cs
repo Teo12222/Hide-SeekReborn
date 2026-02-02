@@ -128,7 +128,7 @@ public class PlayerStateController : NetworkBehaviour
         previous1.performed += PreviousSeeker;
         next2.performed += NextHider;
         UIScript = FindAnyObjectByType<StartUIScript>();
-        UIScript.SetPauseInput(playerInput, GetComponent<PlayerMovement>());
+        UIScript.SetPauseInput(playerInput, GetComponent<PlayerMovement>(), GetComponent<VivoxPlayer>());
 
     }
 
@@ -316,6 +316,12 @@ public class PlayerStateController : NetworkBehaviour
         GameManager.Instance.ReadiedPlayerServerRpc();
         // Stop players from getting ready again or changing selection
         playing = true;
+        inside = false;
+        if (IsOwner && !inside)
+        {
+            roleSelectionText.gameObject.SetActive(false);
+        }
+    
     }
 
     [ClientRpc]
