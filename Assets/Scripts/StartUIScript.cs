@@ -78,6 +78,11 @@ public class StartUIScript : MonoBehaviour
 
     void Pause(InputAction.CallbackContext ctx)
     {
+        PublicPause();
+    }
+
+    public void PublicPause()
+    {
         Debug.Log("pause");
         if (pauseMenu.activeSelf)
         {

@@ -155,8 +155,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   mixer: {fileID: 24100000, guid: ec64a35d7aceeb445be8e03b1ac677bf, type: 2}
   mixerGroup: soundFXVolume
-  SoundOn: {fileID: 21300000, guid: fcb1904dd370a974e86847378d75f890, type: 3}
-  SoundOff: {fileID: 21300000, guid: 011c2b592f546b246a8993aa33cce6d6, type: 3}
+  SoundOn: {fileID: 1623995264, guid: eda88ca3007d5634dbf52053a32da046, type: 3}
+  SoundOff: {fileID: -1851421710, guid: eda88ca3007d5634dbf52053a32da046, type: 3}
   soundIcon: {fileID: 5162521826414872699}
 --- !u!1 &1801153268151937982
 GameObject:
@@ -351,8 +351,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   mixer: {fileID: 24100000, guid: ec64a35d7aceeb445be8e03b1ac677bf, type: 2}
   mixerGroup: musicVolume
-  SoundOn: {fileID: 21300000, guid: fcb1904dd370a974e86847378d75f890, type: 3}
-  SoundOff: {fileID: 21300000, guid: cbab37e1921d34b49adfce693646bea0, type: 3}
+  SoundOn: {fileID: -686674389, guid: eda88ca3007d5634dbf52053a32da046, type: 3}
+  SoundOff: {fileID: 757562616, guid: eda88ca3007d5634dbf52053a32da046, type: 3}
   soundIcon: {fileID: 6163624297409465390}
 --- !u!1 &2578502635574110069
 GameObject:
@@ -523,7 +523,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.23137257, g: 0.23137257, b: 0.23137257, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -598,7 +598,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.10980393, g: 0.10980393, b: 0.10980393, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -748,7 +748,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.11764707, g: 0.11764707, b: 0.11764707, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -931,7 +931,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.23137257, g: 0.23137257, b: 0.23137257, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1

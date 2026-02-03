@@ -63,7 +63,12 @@ public class LidarScannerNetworked : NetworkBehaviour
     [SerializeField] TextMeshProUGUI cooldownText;
     float currentCooldown = -1;
     NetworkVariable<bool> canShoot = new NetworkVariable<bool>(true, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
-
+    [Header("Sounds")]
+    [SerializeField] string damageLaserSound;
+    [SerializeField] string damageSound;
+    [SerializeField] string reloadSound;
+    [SerializeField] string scanSound;
+    AudioSource scanSource;
     // VFX parameter names
     private const string TEXTURE_NAME = "PositionTexture";
     private const string TEXTURE_COLOR_NAME = "ColorTexture";
@@ -89,6 +94,10 @@ public class LidarScannerNetworked : NetworkBehaviour
     {
         // Make sure we actually have a PlayerInput reference at runtime
         if (!playerInput) playerInput = GetComponent<PlayerInput>();
+        scanSource = GetComponent<AudioSource>();
+        scanSource.clip = SoundsDatabase.Instance.GetSound(scanSound);
+        scanSource.Play();
+        scanSource.Pause();
     }
 
     public override void OnNetworkSpawn()
@@ -196,6 +205,7 @@ public class LidarScannerNetworked : NetworkBehaviour
                 {
                     // Play animation or change color or smth
                     cursorHit.collider.GetComponent<HiderDamage>()?.ShowTakeDamageClientRpc();
+                    SoundManager.Instance.PlaySoundClipClientRpc(damageSound, cursorHit.point, 1f);
                     // Deal daamge if game has started
                     if (GameManager.Instance.gameStarted)
                     {
@@ -207,6 +217,7 @@ public class LidarScannerNetworked : NetworkBehaviour
         }
 
         CooldownClientRpc();
+        SoundManager.Instance.PlaySoundClipClientRpc(damageLaserSound, transform.position, 0.5f);
     }
 
     //https://www.youtube.com/watch?v=GSX4ZKaSDag
@@ -251,6 +262,7 @@ public class LidarScannerNetworked : NetworkBehaviour
         }
         canShoot.Value = true;
         cooldown.SetActive(false);
+        SoundManager.Instance.PlaySoundClip(reloadSound, transform.position, 1f);
     }
 
     private void OnEnable()
@@ -299,6 +311,17 @@ public class LidarScannerNetworked : NetworkBehaviour
                 Debug.Log($"Owner toggled IsFiring={IsFiring.Value}");
             }
         }*/
+        if (IsClient)
+        {
+            if (scanSource.isPlaying && !IsFiring.Value)
+            {
+                scanSource.Pause();
+            }
+            else if (!scanSource.isPlaying && IsFiring.Value)
+            {
+                scanSource.UnPause();
+            }
+        } 
     }
 
     private void FixedUpdate()

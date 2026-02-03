@@ -30,6 +30,7 @@ public class Shapeshift : NetworkBehaviour
     [Header("Sounds")]
     [SerializeField] string blindSound;
     [SerializeField] string reloadSound;
+    [SerializeField] string transformSound;
     MeshFilter filter;
     MeshRenderer meshRenderer;
     MeshCollider meshCollider;
@@ -120,6 +121,7 @@ public class Shapeshift : NetworkBehaviour
     private void OnFirePerformed(InputAction.CallbackContext ctx)
     {
         PerformCastAndShapeshiftServerRpc();
+        SoundManager.Instance.PlaySoundClip(transformSound, transform.position, 0.7f);
     }
 
     [ServerRpc]
@@ -194,7 +196,7 @@ public class Shapeshift : NetworkBehaviour
             }
         }
         ShowBlindRayClientRpc(castPoint.position, endRayPos);
-        SoundManager.Instance.PlaySoundClipClientRpc(blindSound, transform.position, 1f);
+        SoundManager.Instance.PlaySoundClipClientRpc(blindSound, transform.position, 0.5f);
     }
 
     [ClientRpc]
