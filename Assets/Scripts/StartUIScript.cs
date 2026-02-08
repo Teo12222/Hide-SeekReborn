@@ -8,6 +8,7 @@ public class StartUIScript : MonoBehaviour
 {
     [SerializeField] GameObject startMenu;
     [SerializeField] GameObject pauseMenu;
+    [SerializeField] GameObject menu;
     InputAction pause;
     PlayerMovement playerController;
     VivoxPlayer vivoxPlayer;
@@ -15,6 +16,7 @@ public class StartUIScript : MonoBehaviour
     private void Start()
     {
         pauseMenu.SetActive(false);
+        menu.SetActive(false);
         //InitializeAsync();
     }
 
@@ -46,6 +48,7 @@ public class StartUIScript : MonoBehaviour
 
     public void HideMenu(ISession s)
     {
+        menu.SetActive(false);
         startMenu.SetActive(false);
 
         //FirstJoinChat();
@@ -98,5 +101,15 @@ public class StartUIScript : MonoBehaviour
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
         }
+    }
+
+    public void Back()
+    {
+        menu.SetActive(false);
+    }
+
+    public void OpenMenu()
+    {
+        menu.SetActive(true);
     }
 }

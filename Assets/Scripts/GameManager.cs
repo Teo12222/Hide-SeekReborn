@@ -119,6 +119,7 @@ public class GameManager : NetworkBehaviour
 
     void EndGame(bool seekerVictory)
     {
+        StopAllCoroutines();
         gameStarted = false;
         GameObject[] players = GameObject.FindGameObjectsWithTag("Player");
         foreach (GameObject p in players)

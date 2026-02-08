@@ -89,6 +89,7 @@ public class LidarScannerNetworked : NetworkBehaviour
 
     private string ownerActionMapName = "Player"; // set to your map name
 
+    NetworkVariable<Vector3> forward = new NetworkVariable<Vector3>(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
 
     private void Awake()
     {
@@ -185,17 +186,17 @@ public class LidarScannerNetworked : NetworkBehaviour
 
     private void OnShoot(InputAction.CallbackContext ctx)
     {
-        PerformCastAndDamageServerRpc();
+        PerformCastAndDamageServerRpc(transform.forward);
         Debug.Log("[Lidar] Shoot");
     }
 
     [ServerRpc]
-    void PerformCastAndDamageServerRpc()
+    void PerformCastAndDamageServerRpc(Vector3 forward)
     {
         Debug.Log("Cast");
         if (!canShoot.Value) return;
-        RaycastHit[] hits = Physics.SphereCastAll(transform.position, radius, transform.forward, range);
-        StartCoroutine(ShowSphereCast(castPoint.transform.position, transform.position + transform.forward * range));
+        RaycastHit[] hits = Physics.SphereCastAll(transform.position, radius, forward, range);
+        StartCoroutine(ShowSphereCast(castPoint.transform.position, transform.position + forward * range));
         if (hits.Length > 0)
         {
             foreach (var cursorHit in hits)
@@ -272,6 +273,11 @@ public class LidarScannerNetworked : NetworkBehaviour
             if (IsOwner)
                 EnableOwnerInput();
         if (currentCooldown >= 0) StartCoroutine(DamageCooldown());
+        if (IsClient)
+        {
+            scanSource.Play();
+            scanSource.Pause();
+        }
     }
 
     private void OnDisable()
@@ -317,7 +323,7 @@ public class LidarScannerNetworked : NetworkBehaviour
             {
                 scanSource.Pause();
             }
-            else if (!scanSource.isPlaying && IsFiring.Value)
+            if (!scanSource.isPlaying && IsFiring.Value)
             {
                 scanSource.UnPause();
             }
@@ -340,10 +346,12 @@ public class LidarScannerNetworked : NetworkBehaviour
             }
         }
 
+
         // All clients keep VFX position synced locally for rendering
         if (IsClient && vfx != null && castPoint != null)
         {
-            vfx.SetVector3(LIDAR_SCANNER_POS, castPoint.position);
+            vfx.SetVector3(LIDAR_SCANNER_POS, castPoint.position); 
+            if (IsOwner) forward.Value = transform.forward;
         }
     }
 
@@ -431,8 +439,8 @@ public class LidarScannerNetworked : NetworkBehaviour
         if (castPoint == null) return;
 
         // Build scanPoint in front
-        Vector3 scanPoint = transform.position + transform.forward * range;
-        if (Physics.Raycast(transform.position, transform.forward, out RaycastHit cursorHit, range, layerMask, QueryTriggerInteraction.Ignore))
+        Vector3 scanPoint = transform.position + forward.Value * range;
+        if (Physics.Raycast(transform.position, forward.Value, out RaycastHit cursorHit, range, layerMask, QueryTriggerInteraction.Ignore))
             scanPoint = cursorHit.point;
 
         var newPoints = new List<Vector3>(pointsPerScan);

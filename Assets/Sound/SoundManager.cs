@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 public class SoundManager : NetworkBehaviour
 {
@@ -39,5 +40,15 @@ public class SoundManager : NetworkBehaviour
         audioSource.Play();
         Destroy(audioSource.gameObject, audioSource.clip.length);
         //return audioSource;
+    }
+
+    public void PlaySoundClick2D(string clipName)
+    {
+        AudioSource audioSource = Instantiate(soundObject, transform.position, Quaternion.identity);
+        audioSource.spatialBlend = 0;
+        audioSource.clip = SoundsDatabase.Instance.GetSound(clipName);
+        audioSource.volume = 1f;
+        audioSource.Play();
+        Destroy(audioSource.gameObject, audioSource.clip.length);
     }
 }

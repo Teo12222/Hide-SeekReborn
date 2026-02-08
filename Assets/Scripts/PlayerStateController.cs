@@ -171,6 +171,7 @@ public class PlayerStateController : NetworkBehaviour
         {
             if (health.Value <= 0)
             {
+                health.Value = maxHealth;
                 StartCoroutine(WaitForDamageAnimation());
             }
         }
@@ -192,7 +193,11 @@ public class PlayerStateController : NetworkBehaviour
         transform.position = GameManager.Instance.teleportPosition;
         cc.enabled = true;
         GameManager.Instance.amountOfHiders--;
-        UpdateAmountOfHidersUIClientRpc(GameManager.Instance.amountOfHiders);
+        GameObject[] players = GameObject.FindGameObjectsWithTag("Player");
+        foreach (GameObject p in players)
+        {
+            p.GetComponent<PlayerStateController>().UpdateAmountOfHidersUIClientRpc(GameManager.Instance.amountOfHiders);            
+        }
     }
 
     [ClientRpc]

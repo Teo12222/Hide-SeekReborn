@@ -120,14 +120,14 @@ public class Shapeshift : NetworkBehaviour
 
     private void OnFirePerformed(InputAction.CallbackContext ctx)
     {
-        PerformCastAndShapeshiftServerRpc();
-        SoundManager.Instance.PlaySoundClip(transformSound, transform.position, 0.7f);
+        PerformCastAndShapeshiftServerRpc(transform.forward);
+        SoundManager.Instance.PlaySoundClip(transformSound, transform.position, 0.5f);
     }
 
     [ServerRpc]
-    void PerformCastAndShapeshiftServerRpc()
+    void PerformCastAndShapeshiftServerRpc(Vector3 forward)
     {
-        if (!Physics.Raycast(transform.position, transform.forward, out RaycastHit hit, shapeshiftRange))
+        if (!Physics.Raycast(transform.position, forward, out RaycastHit hit, shapeshiftRange))
             return;
 
         if (!hit.collider.CompareTag("ItemShapeshift"))
@@ -168,19 +168,17 @@ public class Shapeshift : NetworkBehaviour
         playerImage.sprite = item.itemImage;
     }
 
-
-
     private void OnShoot(InputAction.CallbackContext ctx)
     {
-        PerformCastAndBlindServerRpc();
+        PerformCastAndBlindServerRpc(transform.forward);
     }
 
     [ServerRpc]
-    void PerformCastAndBlindServerRpc()
+    void PerformCastAndBlindServerRpc(Vector3 forward)
     {
         if (!canShoot.Value) return;
-        Vector3 endRayPos = transform.position + transform.forward * blindRange;
-        RaycastHit[] hits = Physics.RaycastAll(transform.position, transform.forward, blindRange);
+        Vector3 endRayPos = transform.position + forward * blindRange;
+        RaycastHit[] hits = Physics.RaycastAll(transform.position, forward, blindRange);
         if (hits.Length > 0) 
         {
             foreach (RaycastHit cursorHit in hits)
