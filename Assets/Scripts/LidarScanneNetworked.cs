@@ -10,7 +10,7 @@ using UnityEngine.VFX;
 public class LidarScannerNetworked : NetworkBehaviour
 {
     // ---------- Input ----------
-    [SerializeField] private PlayerInput playerInput;  // On the player prefab
+    [SerializeField] private PlayerInput playerInput; 
     private InputAction fire;
     private InputAction shoot;
 
@@ -23,9 +23,9 @@ public class LidarScannerNetworked : NetworkBehaviour
     private Texture2D textureLine;
     private Texture2D textureColorLine;
 
-    private Color[] positions;       // main positions (encoded as Color)
-    private Color[] colors;          // main colors
-    private Color[] positionsLine;   // last N points
+    private Color[] positions;       
+    private Color[] colors;          
+    private Color[] positionsLine;   
     private Color[] colorsLine;
 
     // ---------- Local buffers (client-only rendering) ----------
@@ -38,7 +38,7 @@ public class LidarScannerNetworked : NetworkBehaviour
     [SerializeField] private LayerMask layerMask;
 
     [Header("Lidar Settings")]
-    [Tooltip("Used same for bopth lidar and damage")][SerializeField] private float radius = 10f;
+    [Tooltip("Used same for both lidar and damage")][SerializeField] private float radius = 10f;
     [SerializeField] private int pointsPerScan = 40;
     [SerializeField] private int linesOnScreen = 100;
     [SerializeField] private float range = 10f;
@@ -46,7 +46,7 @@ public class LidarScannerNetworked : NetworkBehaviour
     [SerializeField] private int resolution = 100;
 
     // Server scan rate control
-    [SerializeField] private float serverScanInterval = 0.05f; // 20 Hz
+    [SerializeField] private float serverScanInterval = 0.05f;
     private float serverScanTimer;
 
 
@@ -78,16 +78,9 @@ public class LidarScannerNetworked : NetworkBehaviour
     private const string LIDAR_SCANNER_POS = "LidarScannerPos";
     private const string LINE_ALPHA_NAME = "LineAlpha";
 
-    // ---- Network variables (server-authoritative) ----
-    // Owner can set IsFiring; everyone can read.
-    private readonly NetworkVariable<bool> IsFiring = new(
-        false,
-        NetworkVariableReadPermission.Everyone,
-        NetworkVariableWritePermission.Owner
-    );
+    NetworkVariable<bool> IsFiring = new NetworkVariable<bool>(false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
 
-
-    private string ownerActionMapName = "Player"; // set to your map name
+    string ownerActionMapName = "Player"; 
 
     NetworkVariable<Vector3> forward = new NetworkVariable<Vector3>(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
 
@@ -134,7 +127,6 @@ public class LidarScannerNetworked : NetworkBehaviour
             playerInput.SwitchCurrentActionMap(ownerActionMapName);
         }
 
-        // Get and enable the Attack action explicitly
         fire = playerInput.actions?["Attack"];
         shoot = playerInput.actions?["Shoot"];
         if (fire == null)
@@ -146,11 +138,9 @@ public class LidarScannerNetworked : NetworkBehaviour
         // Enable either the whole map or the single action
         if (!fire.actionMap.enabled) fire.actionMap.Enable();
         if (!fire.enabled) fire.Enable();
-        // Enable either the whole map or the single action
         if (!shoot.actionMap.enabled) shoot.actionMap.Enable();
         if (!shoot.enabled) shoot.Enable();
 
-        // Recommended: use events so you don't have to poll every frame
         fire.performed += OnFirePerformed;
         fire.canceled += OnFireCanceled;
 
@@ -163,17 +153,12 @@ public class LidarScannerNetworked : NetworkBehaviour
         // so it doesn't try to pair with local devices.
         if (playerInput)
         {
-            // Option 1: disable the component outright.
             playerInput.enabled = false;
-
-            // Option 2 (if you need PlayerInput for something else): just disable maps.
-            // foreach (var map in playerInput.actions.actionMaps) map.Disable();
         }
     }
 
     private void OnFirePerformed(InputAction.CallbackContext ctx)
     {
-        // Owner writes to the NetworkVariable; server observes it
         IsFiring.Value = true;
         // Debug.Log("[Lidar] Fire performed -> IsFiring = true");
     }
@@ -304,19 +289,6 @@ public class LidarScannerNetworked : NetworkBehaviour
 
     private void Update()
     {
-        // OWNER: update IsFiring state when input changes (no per-frame RPC)
-        /*if (IsOwner && fire != null)
-        {
-            Debug.Log("Owner and Fire");
-            bool pressed = fire.IsPressed();
-            
-            Debug.Log("Fire" + pressed);
-            if (pressed != IsFiring.Value)
-            {
-                IsFiring.Value = pressed;
-                Debug.Log($"Owner toggled IsFiring={IsFiring.Value}");
-            }
-        }*/
         if (IsClient)
         {
             if (scanSource.isPlaying && !IsFiring.Value)
@@ -497,7 +469,6 @@ public class LidarScannerNetworked : NetworkBehaviour
             positionsList.Add(newPoints[i]);
             colorList.Add(newColors[i]);
 
-            // TTL removal (client-only visual behavior)
             StartCoroutine(RemovePointAfterSeconds(5f));
         }
 

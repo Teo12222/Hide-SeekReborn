@@ -9,7 +9,7 @@ using UnityEngine.InputSystem;
 public class PlayerMovement : NetworkBehaviour
 {
     [Header("References")]
-    public Transform cameraPivot; // assign your child camera pivot (e.g., a GameObject holding the Camera)
+    public Transform cameraPivot; 
 
     [Header("Movement")]
     public float walkSpeed = 4f;
@@ -22,24 +22,23 @@ public class PlayerMovement : NetworkBehaviour
     public float lookClamp = 85f;
     public bool invertY = false;
 
-    // input class (generated from your Input Actions asset)
-    private InputSystem_Actions input;
+    InputSystem_Actions input;
 
     // Local (owner) input buffers
-    private Vector2 _moveInputLocal;
-    private Vector2 _lookInputLocal;
-    private bool _sprintHeldLocal;
-    private bool _jumpPressedLocal;
+    private Vector2 moveInputLocal;
+    private Vector2 lookInputLocal;
+    private bool sprintHeldLocal;
+    private bool jumpPressedLocal;
 
     // Local-only camera pitch (owner visual)
-    private float _localPitch;
+    private float localPitch;
 
     // Server-side state
-    private CharacterController _cc;
+    private CharacterController cc;
     private Animator anim;
-    private Vector3 _serverVelocity; // gravity/jump
-    private float _serverYaw;        // yaw in degrees
-    private float _serverPitch;      // optional (not networked by default)
+    private Vector3 serverVelocity; // gravity/jump
+    private float serverYaw;        // yaw in degrees
+    private float serverPitch;
 
     private Camera _cam;
     private AudioListener _listener;
@@ -47,7 +46,7 @@ public class PlayerMovement : NetworkBehaviour
     private void Awake()
     {
         anim = GetComponent<Animator>();
-        _cc = GetComponent<CharacterController>();
+        cc = GetComponent<CharacterController>();
 
         if (cameraPivot == null)
         {
@@ -59,16 +58,16 @@ public class PlayerMovement : NetworkBehaviour
 
         // Setup generated inputs
         input = new InputSystem_Actions();
-        input.Player.Move.performed += ctx => _moveInputLocal = ctx.ReadValue<Vector2>();
-        input.Player.Move.canceled += ctx => _moveInputLocal = Vector2.zero;
+        input.Player.Move.performed += ctx => moveInputLocal = ctx.ReadValue<Vector2>();
+        input.Player.Move.canceled += ctx => moveInputLocal = Vector2.zero;
 
-        input.Player.Look.performed += ctx => _lookInputLocal = ctx.ReadValue<Vector2>();
-        input.Player.Look.canceled += ctx => _lookInputLocal = Vector2.zero;
+        input.Player.Look.performed += ctx => lookInputLocal = ctx.ReadValue<Vector2>();
+        input.Player.Look.canceled += ctx => lookInputLocal = Vector2.zero;
 
-        input.Player.Sprint.started += _ => _sprintHeldLocal = true;
-        input.Player.Sprint.canceled += _ => _sprintHeldLocal = false;
+        input.Player.Sprint.started += _ => sprintHeldLocal = true;
+        input.Player.Sprint.canceled += _ => sprintHeldLocal = false;
 
-        input.Player.Jump.performed += _ => _jumpPressedLocal = true;
+        input.Player.Jump.performed += _ => jumpPressedLocal = true;
     }
 
     public override void OnNetworkSpawn()
@@ -102,17 +101,17 @@ public class PlayerMovement : NetworkBehaviour
             Debug.Log("E");
             if (spawn != null)
             {
-                _cc.enabled = false;
+                cc.enabled = false;
                 transform.SetPositionAndRotation(spawn.position, spawn.rotation);
-                _serverYaw = transform.eulerAngles.y;
-                _cc.enabled = true;
+                serverYaw = transform.eulerAngles.y;
+                cc.enabled = true;
             }
         }
 
         // Enable/disable local control bits
         ConfigureLocalPresentation(IsOwner);
         // CharacterController should only be active on server in server-authoritative setup
-        _cc.enabled = IsServer;
+        cc.enabled = IsServer;
     }
 
     private void ConfigureLocalPresentation(bool enableOwnerView)
@@ -155,10 +154,10 @@ public class PlayerMovement : NetworkBehaviour
         if (IsOwner)
         {
             // Owner updates local camera pitch for instant feedback (no root movement here)
-            ApplyLocalCameraPitch(_lookInputLocal);
+            ApplyLocalCameraPitch(lookInputLocal);
             // Send input to server
-            SendInputToServer(_moveInputLocal, _lookInputLocal, _sprintHeldLocal, _jumpPressedLocal);
-            _jumpPressedLocal = false; // consume
+            SendInputToServer(moveInputLocal, lookInputLocal, sprintHeldLocal, jumpPressedLocal);
+            jumpPressedLocal = false; // consume
         }
 
         if (!IsServer) return;
@@ -174,56 +173,56 @@ public class PlayerMovement : NetworkBehaviour
         float pitchDelta = look.y * lookSensitivity * 100f * Time.deltaTime;
         if (!invertY) pitchDelta = -pitchDelta;
 
-        _localPitch = Mathf.Clamp(_localPitch + pitchDelta, -lookClamp, lookClamp);
-        cameraPivot.localRotation = Quaternion.Euler(_localPitch, 0f, 0f);
+        localPitch = Mathf.Clamp(localPitch + pitchDelta, -lookClamp, lookClamp);
+        cameraPivot.localRotation = Quaternion.Euler(localPitch, 0f, 0f);
         // Do NOT rotate root yaw locally in server-authoritative flow.
     }
 
     private void ServerSimulate()
     {
         // Move
-        bool grounded = _cc.isGrounded;
-        if (grounded && _serverVelocity.y < 0f)
-            _serverVelocity.y = -2f;
+        bool grounded = cc.isGrounded;
+        if (grounded && serverVelocity.y < 0f)
+            serverVelocity.y = -2f;
 
         // Movement vector from last applied input (set by RPC)
-        Vector3 forward = Quaternion.Euler(0f, _serverYaw, 0f) * Vector3.forward;
-        Vector3 right = Quaternion.Euler(0f, _serverYaw, 0f) * Vector3.right;
+        Vector3 forward = Quaternion.Euler(0f, serverYaw, 0f) * Vector3.forward;
+        Vector3 right = Quaternion.Euler(0f, serverYaw, 0f) * Vector3.right;
 
-        Vector3 planar = (_serverMove.x * right + _serverMove.y * forward);
-        float speed = _serverSprint ? sprintSpeed : walkSpeed;
+        Vector3 planar = (serverMove.x * right + serverMove.y * forward);
+        float speed = serverSprint ? sprintSpeed : walkSpeed;
 
         anim.SetFloat("speed", (planar.normalized * speed).magnitude);
-        _cc.Move(planar.normalized * speed * Time.deltaTime);
+        cc.Move(planar.normalized * speed * Time.deltaTime);
 
-        if (_serverJump && grounded)
+        if (serverJump && grounded)
         {
             anim.SetBool("jump", true);
-            _serverVelocity.y = Mathf.Sqrt(2f * jumpHeight * -gravity);
+            serverVelocity.y = Mathf.Sqrt(2f * jumpHeight * -gravity);
         }
         else if (!grounded)
             anim.SetBool("jump", false);
-        _serverJump = false;
+        serverJump = false;
 
-        _serverVelocity.y += gravity * Time.deltaTime;
-        _cc.Move(_serverVelocity * Time.deltaTime);
+        serverVelocity.y += gravity * Time.deltaTime;
+        cc.Move(serverVelocity * Time.deltaTime);
 
         // Apply yaw from look input accumulated this frame
-        transform.rotation = Quaternion.Euler(0f, _serverYaw, 0f);
+        transform.rotation = Quaternion.Euler(0f, serverYaw, 0f);
 
         // Optional: also store pitch if you have a networked head/weapon to tilt remotely.
         if (cameraPivot != null && IsServer)
         {
             // For server visual (head/arms), clamp similarly:
-            _serverPitch = Mathf.Clamp(_serverPitch, -lookClamp, lookClamp);
-            cameraPivot.localRotation = Quaternion.Euler(_serverPitch, 0f, 0f);
+            serverPitch = Mathf.Clamp(serverPitch, -lookClamp, lookClamp);
+            cameraPivot.localRotation = Quaternion.Euler(serverPitch, 0f, 0f);
         }
     }
 
     // ---- Input state on server ----
-    private Vector2 _serverMove;
-    private bool _serverSprint;
-    private bool _serverJump;
+    private Vector2 serverMove;
+    private bool serverSprint;
+    private bool serverJump;
 
     // Owner sends inputs to server
     private void SendInputToServer(Vector2 move, Vector2 look, bool sprint, bool jump)
@@ -241,17 +240,17 @@ public class PlayerMovement : NetworkBehaviour
 
     private void ApplyInputOnServer(Vector2 move, Vector2 look, bool sprint, bool jump)
     {
-        _serverMove = move;
-        _serverSprint = sprint;
-        _serverJump |= jump; // keep one-shot jump
+        serverMove = move;
+        serverSprint = sprint;
+        serverJump |= jump; // keep one-shot jump
 
         // Accumulate yaw/pitch from look
         float yawDelta = look.x * lookSensitivity * 100f * Time.deltaTime;
-        _serverYaw += yawDelta;
+        serverYaw += yawDelta;
 
         float pitchDelta = look.y * lookSensitivity * 100f * Time.deltaTime;
         if (!invertY) pitchDelta = -pitchDelta;
-        _serverPitch = Mathf.Clamp(_serverPitch + pitchDelta, -lookClamp, lookClamp);
+        serverPitch = Mathf.Clamp(serverPitch + pitchDelta, -lookClamp, lookClamp);
     }
 
     [ServerRpc]
